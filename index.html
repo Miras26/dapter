@@ -14,31 +14,41 @@
 <section id="home">
   <button class="ic" id="seek" aria-label="Іздеу"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
   <div id="shelf"></div>
-  <div id="gal" hidden><div></div></div>
-</section>
-
-<section id="list" hidden>
-  <header><span class="tt">Черновик</span><button class="ic x" aria-label="Жабу"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
-  <div id="rows"></div>
+  <div id="tray"></div>
+  <div id="gal" hidden><button class="ic" id="copy" aria-label="Көшірме"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.500 10.500 12 15l4.500-4.500M5 19.500h14"/></svg></button><div class="bs"></div><div class="ns"></div></div>
 </section>
 
 <div id="ink" hidden></div>
 
 <section id="sheet" hidden>
   <div id="pages"></div>
+  <div id="marks"></div>
   <button class="ic x" aria-label="Жабу"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-  <button class="ic" id="more" aria-label="Жаңа бет" hidden><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-  <footer id="acts" hidden><button class="ic bin" id="kill" aria-label="Өшіру"></button><button id="toBook">Дәптерге</button></footer>
+  <footer id="foot"><button class="ic" id="mk" aria-label="Бетбелгі"><svg viewBox="0 0 24 24"><path d="M7 4h10v16l-5-3.800L7 20z"/></svg></button><button class="ic" id="more" aria-label="Жаңа бет" hidden><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></footer>
+</section>
+
+<section id="over" hidden>
+  <header><span class="tt"></span><button class="ic x" aria-label="Жабу"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <div id="grid"></div>
 </section>
 
 <section id="find" hidden>
-  <header><textarea id="q" rows="1" placeholder="Іздеу" aria-label="Іздеу" autocomplete="off" enterkeyhint="search"></textarea><button class="ic x" aria-label="Жабу"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <header><textarea id="q" rows="1" placeholder="Іздеу" aria-label="Іздеу" autocomplete="off" spellcheck="false" enterkeyhint="search"></textarea><button class="ic x" aria-label="Жабу"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
   <div id="hits"></div>
 </section>
 
-<section id="pick" hidden><p>Қай дәптерге?</p><div></div></section>
+<section id="cp" hidden>
+  <header><span class="tt">Көшірме</span><button class="ic x" aria-label="Жабу"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <button class="row" id="cpOut"><b>Бәрін бір файлға сақтау</b><span>Файлды басқа жерге сақтап қой: Telegram, Google Drive</span></button>
+  <button class="row" id="cpIn"><b>Файлдан қайтару</b><span>Қазіргі жазбаларың өшпейді, жоқтары қосылады</span></button>
+  <input type="file" id="file" accept=".json,application/json" hidden>
+</section>
 
+<section id="note" hidden><button class="ic bin" id="nbin" aria-label="Стикерді өшіру"></button><div class="st big"></div></section>
+
+<div id="zones" hidden><span class="bin" id="zbin"></span><span id="zoff"><svg viewBox="0 0 24 24"><path d="M5 5h14v9l-5 5H5zM19 14h-5v5"/></svg></span></div>
 <div id="toast" hidden><span></span><button>Қайтару</button></div>
+<div id="bar" hidden></div>
 
 <section id="rec" hidden>
   <svg id="shutlock" viewBox="0 0 24 24"><path d="M8 11V8a4 4 0 0 1 8 0v3"/><rect x="5.5" y="11" width="13" height="9" rx="2.6"/></svg>
