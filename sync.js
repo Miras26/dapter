@@ -69,11 +69,11 @@ function clash(id,L,R,r){
 function unDup(){
   for(const[b]of books()){let n=0;for(const[id,p]of inBook(b).sort((a,z)=>a[1].pg-z[1].pg||a[1].c-z[1].c||(a[0]<z[0]?-1:1))){const w=Math.max(p.pg,n+1);if(w!==p.pg)save(id,{...p,pg:w});n=w}}
   for(const[id,s]of all(v=>v.k==='s'&&v.on&&!D.has(v.on)))if(!SY.get(id)?.d){const{on,x,y,...q}=s;save(id,q)}
-  if(mode&&leaf){const p=D.get(leaf.dataset.id);if(p&&p.pg!==+leaf.dataset.pg)leaf.dataset.pg=p.pg;if(!turn)drawNums()}
+  if(mode&&leaf){const p=D.get(leaf.dataset.id);if(p&&p.pg!==+leaf.dataset.pg)leaf.dataset.pg=p.pg;if(!turn)drawName()}
 }
 function redraw(ch){
   if(car||turn)return setTimeout(()=>redraw(ch),700); if(open('over'))drawGrid();
-  if(mode&&leaf){const n=+leaf.dataset.pg,id=leaf.dataset.id,q=id&&D.get(id),hit=!ch||ch.has(id)||[...ch].some(i=>{const p=D.get(i);return p&&(p.nb===cur&&p.pg===n||p.on&&p.on===id)})||id&&!q;if(hit&&!editing()&&!document.activeElement?.matches?.('.ttl'))lay(pageOf(q&&q.nb===cur?q.pg:n),leaf.querySelector('.scr').scrollTop);else drawNums()}
+  if(mode&&leaf){const n=+leaf.dataset.pg,id=leaf.dataset.id,q=id&&D.get(id),hit=!ch||ch.has(id)||[...ch].some(i=>{const p=D.get(i);return p&&(p.nb===cur&&p.pg===n||p.on&&p.on===id)})||id&&!q;if(hit&&!editing()&&!document.activeElement?.matches?.('.ttl'))lay(pageOf(q&&q.nb===cur?q.pg:n),leaf.querySelector('.scr').scrollTop);else drawName()}
   else if(!nt&&!shelf.querySelector('.edit')&&!open('toc'))drawShelf();
 }
 function clean(v){
