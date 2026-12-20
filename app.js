@@ -408,27 +408,30 @@ function dress(el){for(const t of el.matches('table')?[el]:el.querySelectorAll('
 const strung=e=>{const c=e.target.closest?.('#pages .tab td');return c&&c.parentNode.cells.length===COL?c:null};
 pages.addEventListener('mousedown',e=>{if(strung(e))e.preventDefault()});
 pages.addEventListener('click',e=>{const c=strung(e);if(c&&!br&&!turn)openPad(c)});
-const pad=$('pad'), KEYS=Array.from({length:18},(_,i)=>String(i)), AR={left:['Солға','M19 12H5M10.500 6.500 5 12l5.500 5.500'],up:['Жоғары','M12 19V5M6.500 10.500 12 5l5.500 5.500'],down:['Төмен','M12 5v14M6.500 13.500 12 19l5.500-5.500'],next:['Оңға','M5 12h14M13.500 6.500 19 12l-5.500 5.500']};
-pad.innerHTML='<div class="top"><button data-k="del" class="bin" aria-label="Табты өшіру">'+BIN+'</button><button data-k="undo" aria-label="Қайтару">'+ic(P.u)+'</button><button data-k="ok" aria-label="Болды">'+ic(P.ok)+'</button></div><div class="keys">'+KEYS.map(k=>`<button data-k="${k}">${k}</button>`).join('')+Object.entries(AR).map(([k,[l,d]])=>`<button data-k="${k}" class="ar" aria-label="${l}">${ic(d)}</button>`).join('')+'<button data-k="back" class="w" aria-label="Тазалау">'+ic('M9 6h11v12H9l-5-6zM12.500 10l4 4M16.500 10l-4 4')+'</button>'+'</div>';
-function openPad(c){if(pd)pd.c.classList.remove('cur');else{document.activeElement?.blur();pd={h:[]}}pd.c=c;c.classList.add('cur');look();c.scrollIntoView({block:'nearest'});const t=c.closest('table').getBoundingClientRect(),b=leaf.querySelector('.scr');if(t.bottom>b.getBoundingClientRect().bottom)b.scrollTop+=t.bottom-b.getBoundingClientRect().bottom+8}
+const pad=$('pad'), key=(k,l,x,c='')=>`<button data-k="${k}" class="${c}" aria-label="${l}">${x}</button>`;
+pad.innerHTML='<div class="top">'+key('del','Табты өшіру',BIN,'bin')+key('next','Оңға',ic('M5 12h14M13.500 6.500 19 12l-5.500 5.500'))+'<span>'+key('undo','Қайтару',ic(P.u))+key('ok','Болды',ic(P.ok))+'</span></div><div class="keys">'
+  +'123'.replace(/./g,d=>key(d,d,d))+key('back','Өшіру',ic('M9 6h11v12H9l-5-6zM12.500 10l4 4M16.500 10l-4 4'),'ar')+'456'.replace(/./g,d=>key(d,d,d))+key('enter','Жол тастау',ic('M19 6v5.500a2 2 0 0 1-2 2H5M9 9.500l-4 4 4 4'),'ar tall')+'789'.replace(/./g,d=>key(d,d,d))+key('0','0','0','wide')+'</div>';
+function openPad(c){if(pd)pd.c.classList.remove('cur');else{document.activeElement?.blur();pd={h:[]}}pd.c=c;pd.fresh=true;c.classList.add('cur');look();c.scrollIntoView({block:'nearest'});const t=c.closest('table').getBoundingClientRect(),b=leaf.querySelector('.scr');if(t.bottom>b.getBoundingClientRect().bottom)b.scrollTop+=t.bottom-b.getBoundingClientRect().bottom+8}
 addEventListener('resize',()=>setTimeout(()=>{if(pd)openPad(pd.c)},60));
 function closePad(){if(!pd)return;pd.c.classList.remove('cur');if(!pd.c.getAttribute('class'))pd.c.removeAttribute('class');pd=null;commit();flush();look()}
 const edOf=c=>c.closest('.ed'), put=(c,v)=>{c.innerHTML=v?esc(v):'<br>';c.classList.toggle('two',(v||'').length>1)};
-/* сан жазылғанда белгі төмен түседі, соңғы сызықтан кейін келесі бағанның басына шығады */
+/* жол тастау: астыңғы ішекке түседі, соңғы сызықтан кейін келесі бағанның басына шығады */
 function dropTab(){const c=pd.c,t=c.closest('table'),n=t.rows[c.parentNode.rowIndex+1];if(n)return openPad(n.cells[c.cellIndex]);stepTab();openPad(pd.c.closest('table').rows[0].cells[pd.c.cellIndex])}
 function stepTab(){const c=pd.c,t=c.closest('table'),i=c.parentNode.rowIndex;let n=c.nextElementSibling;if(!n){let u=t.nextElementSibling;if(!u?.matches('table.tab')){u=tabEl();t.after(u);pd.h.push({t:u,c})}n=u.rows[i].cells[0]}openPad(n)}
 for(const n of['mousedown','pointerdown'])pad.addEventListener(n,e=>{e.preventDefault()});
 pad.addEventListener('click',e=>{
   const k=e.target.closest('[data-k]')?.dataset.k; if(!k||!pd)return; const c=pd.c, ed=edOf(c);
   if(k==='ok')return closePad(); buzz(6);
-  const t0=c.closest('table'), y=c.parentNode.rowIndex, x=c.cellIndex, sib=(d)=>{const u=d>0?t0.nextElementSibling:t0.previousElementSibling;return u?.matches('table.tab')?u:null};
+  const t0=c.closest('table'), y=c.parentNode.rowIndex, x=c.cellIndex;
   if(k==='next')stepTab();
-  else if(k==='left'){const u=sib(-1);if(x)openPad(c.previousElementSibling);else if(u)openPad(u.rows[y].cells[COL-1])}
-  else if(k==='up'||k==='down'){const d=k==='up'?-1:1,r=t0.rows[y+d]||sib(d)?.rows[d>0?0:5];if(r)openPad(r.cells[x])}
-  else if(k==='undo'){let u=pd.h.pop();if(u?.t){u.t.remove();openPad(u.c);u=pd.h.pop()}if(u){put(u.c,u.v);openPad(u.c)}}
+  else if(k==='enter')dropTab();
+  else if(k==='undo'){const u=pd.h.pop();if(u?.t){u.t.remove();openPad(u.c)}else if(u){put(u.c,u.v);openPad(u.c)}}
   else if(k==='del'){const t=c.closest('table'),was=ed.innerHTML.replace(/ class="cur"/g,''),id=own(ed);c.classList.remove('cur');pd=null;t.remove();if(!ed.lastChild||ed.lastChild.nodeName==='TABLE'){const d=mk('div');d.innerHTML='<br>';ed.append(d)}bare(ed);soak(ed);commit();const pg=+leaf.dataset.pg,nb=cur;look();say('',()=>{const p=D.get(id)||{c:Date.now(),nb,pg,v:[],t:''};save(id,{...p,h:scrubText(was)});if(cur===nb&&+leaf.dataset.pg===pg)lay(pageOf(pg));else if(!mode)drawShelf()});return}
-  else if(k==='back'){const t=c.textContent.trim()?c:y?t0.rows[y-1].cells[x]:t0.rows[5].cells[x-1];if(t){pd.h.push({c:t,v:t.textContent.trim()});put(t,'');openPad(t)}}
-  else{pd.h.push({c,v:c.textContent.trim()});put(c,k);dropTab()}
+  else if(k==='back'){ /* алдымен сан өшеді, ұяшық бос болса, алдыңғы ұяшыққа қайтады */
+    const v=c.textContent.trim(),u=t0.previousElementSibling; if(v){pd.h.push({c,v});put(c,v.slice(0,-1));pd.fresh=false}
+    else{const t=y?t0.rows[y-1].cells[x]:x?t0.rows[5].cells[x-1]:u?.matches('table.tab')?u.rows[5].cells[COL-1]:null;if(t){openPad(t);pd.fresh=false}}
+  }
+  else{const v=c.textContent.trim(),n=pd.fresh?k:v+k;if(n.length<3){pd.h.push({c,v});put(c,n);pd.fresh=false}}
   soak(ed);
 });
 
@@ -618,7 +621,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(rec)sto
 addEventListener('pagehide',()=>{commit();flush()});
 
 /* ---- Жаңарту: ашқанда не қайта кіргенде жаңа нұсқа болса, өзі ауысады ---- */
-const VER='8';
+const VER='9';
 async function fresh(){if(mode||rec||nt||open('cp')||shelf.querySelector('.edit')||!$('find').hidden||!navigator.onLine)return;try{const v=(await(await fetch('v.txt',{cache:'no-store'})).text()).trim();if(v&&v!==VER&&!mode&&!rec&&pref('tried')!==v){pref('tried',v);flush();await wait(400);location.reload()}}catch{}}
 
 /* ---- Іске қосу ---- */
