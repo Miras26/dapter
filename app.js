@@ -1,7 +1,6 @@
 'use strict';
 const $=i=>document.getElementById(i), mk=(t,c)=>{const e=document.createElement(t);if(c)e.className=c;return e}, B=document.body;
-/* кең экранда (ноутбук) екі бет қатар тұрады */
-const duo=()=>innerWidth>=900&&innerWidth>innerHeight*1.05, PW=()=>(document.getElementById('pages').clientWidth||document.getElementById('sheet').clientWidth||innerWidth)/(duo()?2:1), NOC='polygon(0 0,0 0,0 0)';
+const PW=()=>(document.getElementById('pages').clientWidth||document.getElementById('sheet').clientWidth||innerWidth), NOC='polygon(0 0,0 0,0 0)';
 const two=n=>String(n).padStart(2,'0'), mmss=s=>Math.floor(s/60)+':'+two(Math.floor(s%60));
 const dayKey=c=>{const d=new Date(c);return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())};
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -20,9 +19,9 @@ function sq(x,y,w,h,r,n=4,s=20){
 }
 
 
-/* ---- Мұқабалар: c мата, s түбі, t жазу түсі. PAP стикер, TAB бетбелгі түстері ---- */
+/* ---- Мұқабалар: c мата, s түбі, t жазу түсі. PAP стикер түстері ---- */
 const COV=[{c:'#3b3b39',s:'#2b2b29',t:'#fff'},{c:'#5ba6c6',s:'#4690b0',t:'#0b2833'},{c:'#ea8fab',s:'#d4738f',t:'#3a0c1c'},{c:'#ecbe34',s:'#d3a31c',t:'#2e2203'},{c:'#b34a2a',s:'#963a1e',t:'#fff'},{c:'#46734a',s:'#365c3a',t:'#fff'},{c:'#cfc2ad',s:'#b9aa92',t:'#2e2618'}];
-const PAP=['#ffe384','#f8c0cd','#bbdfee','#cfe6ab','#fbcda3'], TAB=['#f4bb3a','#ee8da5','#69b1d2','#97bf5c','#f19a55'];
+const PAP=['#ffe384','#f8c0cd','#bbdfee','#cfe6ab','#fbcda3'];
 const INKS=['#17161a','#8c1c1c','rgba(23, 22, 26, 0.45)'], MARKS=['rgba(200, 255, 0, 0.65)','rgba(255, 45, 160, 0.4)','rgba(255, 138, 0, 0.5)'], MARK=MARKS[0], limed=h=>(h||'').replace(/rgba?\(255,\s*208,\s*40[^)]*\)/g,MARK);
 const SH=sq(0,0,196,262,52);
 /* -1: дәптердің өз суреті */
@@ -31,7 +30,7 @@ const cover=(n,kd,img)=>{const v=COV[n]||COV[0];if(n<0&&(img||PIC[kd]))return`<s
 function bookObj(n,name,id){
   const o=mk('div','obj'); o.innerHTML=`<span class="sh"></span><span class="in"><svg viewBox="0 0 196 262"><path d="${SH}"/></svg></span><span class="flip">${cover(n,D.get(id)?.kd,D.get(id)?.img)}<textarea class="name" rows="1" maxlength="40" readonly tabindex="-1" placeholder="Атын жаз" aria-label="Дәптердің аты" autocomplete="off" spellcheck="false" enterkeyhint="done"></textarea></span>`;
   const t=o.querySelector('.name');t.value=name;t.classList.toggle('pic',n<0);t.style.color=(COV[n]||COV[0]).t;
-  inBook(id).filter(([,p])=>p.m).slice(0,7).forEach(([,p],i)=>{const s=mk('span','mk');s.style.cssText=`background:${TAB[p.m.c%5]};top:${13+i*11}%`;o.querySelector('.in').before(s)}); return o;
+  return o;
 }
 const newObj=()=>{const o=mk('div','obj');o.innerHTML=`<svg viewBox="0 0 196 262"><path d="${sq(1,1,194,260,52)}" stroke-width="1.2" stroke-dasharray="4 6"/><path d="M98 117v28M84 131h28" stroke-width="1.6" stroke-linecap="round"/></svg>`;return o};
 const BIN='<svg viewBox="0 0 24 24"><path d="M4.500 7H19.500M9.500 7V5.200A1.200 1.200 0 0 1 10.700 4H13.300A1.200 1.200 0 0 1 14.500 5.200V7M6.500 7L7.300 18.600A1.500 1.500 0 0 0 8.800 20H15.200A1.500 1.500 0 0 0 16.700 18.600L17.500 7M10.200 11V16M13.800 11V16"/></svg>';
@@ -56,7 +55,7 @@ const KD={diary:['Күнделік',0,'ind cen m'],konspekt:['Конспект',
 const KC=k=>PIC[k]?-1:KD[k][1], kindOf=n=>D.get(n)?.kd, rank=b=>{const i=KI.indexOf(b.kd);return i<0?99:i};
 const books=()=>all(v=>v.k==='b').sort((a,b)=>rank(a[1])-rank(b[1])), inBook=n=>all(v=>!v.k&&v.nb===n).sort((a,b)=>a[1].pg-b[1].pg);
 const loose=()=>all(v=>v.k==='s'&&!v.on).reverse(), stuck=id=>id?all(v=>v.k==='s'&&v.on===id):[];
-const RICH=/<table|class="ch"|class="al"[^>]*>[^<]|class="vs"/, has=p=>!!(p&&(p.t?.trim()||p.v?.length||p.d?.length||p.ttl?.trim()||p.m||p.e||RICH.test(p.h||'')));
+const RICH=/<table|class="ch"|class="al"[^>]*>[^<]|class="vs"/, has=p=>!!(p&&(p.t?.trim()||p.v?.length||p.d?.length||p.ttl?.trim()||p.e||RICH.test(p.h||'')));
 const full=(p,id)=>has(p)||stuck(id).length>0;
 const lastPg=n=>inBook(n).reduce((m,[i,p])=>full(p,i)?Math.max(m,p.pg):m,0);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -81,7 +80,9 @@ function renew(){
 function kinds(){for(const k of KI){const B=books();if(B.some(b=>b[1].kd===k))continue;const b=B.find(b=>!b[1].kd&&b[1].name?.trim()===KD[k][0]);b?save(b[0],{...b[1],kd:k,cover:KC(k)}):save(newId(),{k:'b',c:Date.now(),name:KD[k][0],cover:KC(k),kd:k})}
   if((D.get('meta')?.ver||0)<7){for(const[id,b]of books())if(PIC[b.kd]&&b.cover>=0)save(id,{...b,cover:-1});save('meta',{k:'m',c:0,ver:7})}
   if(D.get('meta').ver<8){all(v=>/<table class="tab"/.test(v.h||'')).forEach(([id,p])=>save(id,{...p,h:scrubText(untab(p.h))}));save('meta',{k:'m',c:0,ver:8})}
-  if(D.get('meta').ver<9){for(const[id,p]of all(v=>!v.k&&v.d?.length))save(id,{...p,...lower(p)});for(const[id,p]of all(v=>v.k==='s'&&v.on))save(id,{...p,y:+(p.y+TH()).toFixed(3)});save('meta',{k:'m',c:0,ver:9})}}
+  if(D.get('meta').ver<9){for(const[id,p]of all(v=>!v.k&&v.d?.length))save(id,{...p,...lower(p)});for(const[id,p]of all(v=>v.k==='s'&&v.on))save(id,{...p,y:+(p.y+TH()).toFixed(3)});save('meta',{k:'m',c:0,ver:9})}
+  /* бетбелгі алынды: аты болса, беттің атына көшеді */
+  if(D.get('meta').ver<10){for(const[id,p]of all(v=>!v.k&&v.m)){const{m,...q}=p;save(id,{...q,ttl:q.ttl?.trim()?q.ttl:m.t||''})}save('meta',{k:'m',c:0,ver:10})}}
 /* бет аты қосылғанда мәтін төмен түсті: сызба мен стикер де бірге түседі */
 const TH=()=>40/Math.min(innerWidth,1200), lower=p=>p.d?.length?{d:p.d.map(s=>({...s,p:s.p.map((v,i)=>i%2?+(v+TH()).toFixed(4):v)}))}:{};
 const tilt=()=>+(Math.random()*7-3.5).toFixed(1);
@@ -124,7 +125,7 @@ function look(){
   B.classList.toggle('nopen',!!(car||br||pd||cd||a?.matches?.('textarea,.ed')||open('find')||open('over')||open('cp')||open('toc')||shelf.querySelector('.edit')));
   $('bar').hidden=!bar;pages.classList.toggle('typing',!$('bar').hidden); B.classList.toggle('barred',bar); if(bar)drawBar(); else{barMode='text';barMore=false;barKey=''} B.classList.toggle('tall',bar&&$('bar').classList.contains('more'));
   B.classList.toggle('padded',!!(pd||cd)); B.classList.toggle('chords',!!cd); $('chp').hidden=!cd; $('pad').hidden=!pd; B.classList.toggle('inbook',!!mode);
-  $('foot').hidden=!!(t||br||car||pd||cd||a?.matches?.('#sheet textarea,#sheet .ed')); $('more').hidden=!(mode&&leaf&&+leaf.dataset.pg===lastPg(cur)); $('mk').hidden=!!D.get(leaf?.dataset.id)?.m;
+  $('foot').hidden=!!(t||br||car||pd||cd||a?.matches?.('#sheet textarea,#sheet .ed')); $('more').hidden=!(mode&&leaf&&+leaf.dataset.pg===lastPg(cur));
   if(mode&&leaf&&!turn&&Math.max(lastPg(cur),+leaf.dataset.pg,1)!==nums.children.length)drawNums();
   $('fc').hidden=!(mode&&!nt&&ed); $('fc').classList.toggle('on',pref('foc')!=='0');
   $('zones').hidden=!car; B.classList.toggle('carrying',!!car); $('zoff').hidden=!(car?.st&&mode); $('nbin').hidden=!!(ed||br); $('ncol').hidden=!!br;
@@ -275,20 +276,16 @@ function leafEl(id,p,pg){
 const pageOf=n=>{const e=inBook(cur).find(([,p])=>p.pg===n);return leafEl(e?.[0],e?.[1],n)};
 const flap=mk('div','flap'), sh1=mk('div','shade'), sh2=mk('div','shade');
 function lay(l,top){
-  const keep={};pages.querySelectorAll('.leaf').forEach(x=>keep[x.dataset.pg]=x.querySelector('.scr').scrollTop); pages.classList.remove('turning');pages.classList.toggle('duo',duo());
-  leaf=l; if(duo()){const p=+l.dataset.pg,[a,b]=spread(p),m=pageOf(p===a?b:a);l.style.left=p===a?'0':'50%';m.style.left=p===a?'50%':'0';pages.replaceChildren(l,m,sh1,sh2,flap);if(keep[m.dataset.pg])m.querySelector('.scr').scrollTop=keep[m.dataset.pg]}else{l.style.left='';pages.replaceChildren(l,sh1,sh2,flap)}
-  top??=HM.get(l.dataset.id)?.y;drawNums();if(top)l.querySelector('.scr').scrollTop=top;base(l);drawMarks();look();
+  pages.classList.remove('turning');
+  leaf=l; pages.replaceChildren(l,sh1,sh2,flap);
+  top??=HM.get(l.dataset.id)?.y;drawNums();if(top)l.querySelector('.scr').scrollTop=top;base(l);look();
 }
-function useLeaf(l){if(!l||l===leaf||turn||!duo())return;closePad();closeCh();hideCw();commit();leaf=l;drawNums();drawMarks();look()}
-for(const n of['pointerdown','focusin'])pages.addEventListener(n,e=>useLeaf(e.target.closest('.leaf')),true);
-let wasTwo=duo(); addEventListener('resize',()=>{if(duo()===wasTwo)return;wasTwo=duo();if(mode&&leaf&&!turn&&!nt)lay(pageOf(+leaf.dataset.pg))});
 
 /* ---- Бетті аудару: қағаз саусаққа ілесіп бүктеледі ---- */
 const cutBy=(poly,m,n,keep)=>{const o=[],f=p=>((p[0]-m[0])*n[0]+(p[1]-m[1])*n[1])*keep;poly.forEach((p,i)=>{const q=poly[(i+1)%poly.length],a=f(p),b=f(q);if(a<=0)o.push(p);if(a*b<0){const t=a/(a-b);o.push([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t])}});return o};
 const poly=p=>p.length>2?`polygon(${p.map(q=>q[0].toFixed(1)+'px '+q[1].toFixed(1)+'px').join()})`:'polygon(0 0,0 0,0 0)';
 function ramp(el,m,d,W,H,stops){const L=Math.abs(W*d[0])+Math.abs(H*d[1]),s=(m[0]-W/2)*d[0]+(m[1]-H/2)*d[1]+L/2;el.style.backgroundImage=`linear-gradient(${Math.atan2(d[0],-d[1])}rad,${stops.map(([c,x])=>c+' '+(s+x).toFixed(1)+'px').join()})`}
 function fold(t){
-  if(t.two)return foldTwo(t);
   if(Math.hypot(pages.clientWidth-t.x,t.cy-t.y)<2){t.top.style.clipPath='';for(const e of[flap,sh1,sh2])e.style.clipPath=NOC;return} sh1.style.clipPath='';
   const W=pages.clientWidth,H=pages.clientHeight,C=[W,t.cy],P=[t.x,t.y],v=[C[0]-P[0],C[1]-P[1]],l=Math.hypot(...v)||.01,n=[v[0]/l,v[1]/l],m=[(C[0]+P[0])/2,(C[1]+P[1])/2],box=[[0,0],[W,0],[W,H],[0,H]],d=[-n[0],-n[1]];
   t.top.style.clipPath=poly(cutBy(box,m,n,1));
@@ -300,18 +297,6 @@ function fold(t){
   const R=q=>{const k=2*((q[0]-m[0])*n[0]+(q[1]-m[1])*n[1]);return[q[0]-k*n[0],q[1]-k*n[1]]},far=[W,H-t.cy],side=(far[0]-m[0])*n[0]+(far[1]-m[1])*n[1],a=R(C);
   const b=side>0?R(far):R([W,m[1]-(W-m[0])*n[0]/(n[1]||1e-6)]),ux=b[0]-a[0],uy=b[1]-a[1],ul=Math.hypot(ux,uy)||1;let o=[-uy/ul,ux/ul];if((m[0]-a[0])*o[0]+(m[1]-a[1])*o[1]>0)o=[-o[0],-o[1]];
   sh2.style.clipPath=poly([a,b,[b[0]+o[0]*26,b[1]+o[1]*26],[a[0]+o[0]*26,a[1]+o[1]*26]]); ramp(sh2,a,o,W,H,[['rgba(20,20,30,.14)',0],['rgba(20,20,30,0)',26]]);
-}
-/* нағыз кітап парағы: артында келесі беттің өзі көрінеді */
-function foldTwo(t){
-  const W=PW(),H=pages.clientHeight,C=[W,t.cy],P=[t.x,t.y],v=[C[0]-P[0],C[1]-P[1]],l=Math.hypot(...v);
-  if(l<2){t.R1.style.clipPath='';t.L2.style.clipPath=NOC;for(const e of[flap,sh1,sh2])e.style.clipPath=NOC;return}
-  const n=[v[0]/l,v[1]/l],m=[(C[0]+P[0])/2,(C[1]+P[1])/2],box=[[0,0],[W,0],[W,H],[0,H]],cut=cutBy(box,m,n,-1),k=m[0]*n[0]+m[1]*n[1],R=q=>{const d=2*(q[0]*n[0]+q[1]*n[1]-k);return[q[0]-d*n[0],q[1]-d*n[1]]};
-  t.R1.style.clipPath=poly(cutBy(box,m,n,1)); t.L2.style.clipPath=poly(cut.map(q=>[W-q[0],q[1]]));
-  /* сол бет координатасы -> арқа жақ (W-x) -> бүктеу сызығы бойынша шағылу */
-  const a=1-2*n[0]*n[0],b=-2*n[0]*n[1],d=1-2*n[1]*n[1]; t.L2.style.transform=`matrix(${-a},${-b},${b},${d},${a*W+2*k*n[0]+W},${b*W+2*k*n[1]})`;
-  const back=cut.map(R).map(q=>[q[0]+W,q[1]]); flap.style.clipPath=poly(back); const M=[m[0]+W,m[1]],w=l/2,D2=[-n[0],-n[1]];
-  ramp(flap,M,D2,2*W,H,[['rgba(20,20,30,.2)',0],['rgba(20,20,30,.05)',Math.min(26,w*.3)],['rgba(255,255,255,.12)',Math.min(60,w*.6)],['rgba(20,20,30,.05)',w+1]]);
-  sh1.style.clipPath=`polygon(50% 0,100% 0,100% 100%,50% 100%)`; ramp(sh1,M,n,2*W,H,[['rgba(20,20,30,.24)',0],['rgba(20,20,30,.07)',24],['rgba(20,20,30,0)',Math.min(110,w+12)]]); sh2.style.clipPath=NOC;
 }
 let turn=null;
 /* нөмірлер жолы: оңға-солға жылжытсаң, тоқтаған нөмірдің беті ашылады */
@@ -327,28 +312,20 @@ nums.addEventListener('scroll',()=>{if(!numHand)return;const n=Math.max(1,Math.m
 nums.addEventListener('touchstart',()=>{if(br)return;numHand=numDown=true},{passive:true}); for(const n of['touchend','touchcancel'])nums.addEventListener(n,()=>{numDown=false;clearTimeout(numT);numT=setTimeout(numPick,140)},{passive:true});
 nums.addEventListener('wheel',()=>{if(!br)numHand=true},{passive:true});
 nums.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||br||turn)return;numHand=false;clearTimeout(numT);const n=+b.dataset.n,h=+leaf.dataset.pg;n===h?openOver():flipTo(n>h?1:-1,n)});
-function spread(p){const a=p%2?p:p-1;return[a,a+1]}
-function beginTwo(dir,y,to){
-  const [a]=spread(+leaf.dataset.pg),[b]=spread(to||a+2*dir); if(b===a||b<1||dir>0&&b>lastPg(cur)+1)return null;
-  closePad(); closeCh(); hideCw(); commit(); stash(leaf); document.activeElement?.blur(); hushAudio(); const W=PW(),H=pages.clientHeight,low=(y??H)>H/2,lo=Math.min(a,b),hi=Math.max(a,b),E=n=>[...pages.querySelectorAll('.leaf')].find(l=>+l.dataset.pg===n)||pageOf(n);
-  const L1=E(lo),R1=E(lo+1),L2=E(hi),R2=E(hi+1); for(const[e,x]of[[L1,0],[R2,1],[R1,1],[L2,0]])e.style.left=x?'50%':'0'; pages.replaceChildren(L1,R2,sh1,R1,L2,flap,sh2); L2.style.transformOrigin='0 0';
-  turn={two:true,dir,R1,L2,other:to?(+L1.dataset.pg===to||+L2.dataset.pg===to?(dir>0?L2:L1):(dir>0?R2:R1)):dir>0?L2:L1,cy:low?H:0,x:dir>0?W:-W,y:low?H:0}; for(const e of[L2,flap,sh2])e.classList.add('over'); pages.classList.add('turning'); fold(turn); return turn;
-}
 function begin(dir,y,to){
-  if(duo()&&!turn&&mode&&!br)return beginTwo(dir,y,to);
   if(turn||!mode||br)return null; const n=+leaf.dataset.pg, H=pages.clientHeight, W=pages.clientWidth;
   if(dir>0?n>lastPg(cur):n<=1)return null;
-  closePad(); closeCh(); hideCw(); commit(); stash(leaf); document.activeElement?.blur(); hushAudio(); const other=pageOf(to||n+dir), low=(y??H)>H/2;
+  closePad(); closeCh(); commit(); stash(leaf); document.activeElement?.blur(); hushAudio(); const other=pageOf(to||n+dir), low=(y??H)>H/2;
   turn={dir,other,top:dir>0?leaf:other,cy:low?H:0,x:dir>0?W:-W,y:low?H:0};
   dir>0?pages.prepend(other):pages.insertBefore(other,leaf.nextSibling); pages.insertBefore(sh1,turn.top); pages.append(sh2,flap);
   pages.classList.add('turning'); fold(turn); return turn;
 }
 function settle(go,ms=380){
-  const t=turn; if(!t||t.end)return Promise.resolve(); t.end=true; const W=t.two?PW():pages.clientWidth,H=pages.clientHeight,x0=t.x,y0=t.y,x1=(t.dir>0)===go?-W:W,up=t.cy?-1:1,arc=Math.min(1,Math.abs(x1-x0)/(2*W))*H*.1;
+  const t=turn; if(!t||t.end)return Promise.resolve(); t.end=true; const W=pages.clientWidth,H=pages.clientHeight,x0=t.x,y0=t.y,x1=(t.dir>0)===go?-W:W,up=t.cy?-1:1,arc=Math.min(1,Math.abs(x1-x0)/(2*W))*H*.1;
   return new Promise(done=>{const st=performance.now();(function step(now){
     const k=calm?1:Math.min(1,Math.max(0,(now-st)/ms)),e=k<.5?2*k*k:1-(2-2*k)**2/2; t.x=x0+(x1-x0)*e; t.y=y0+(t.cy-y0)*e+up*arc*Math.sin(Math.PI*e); fold(t);
     if(k<1)return requestAnimationFrame(step);
-    if(t.two){t.R1.style.clipPath=t.L2.style.clipPath=t.L2.style.transform='';for(const e of[t.L2,flap,sh2])e.classList.remove('over')}else t.top.style.clipPath=''; turn=null; if(go){buzz(6);save(cur,{...D.get(cur),at:+t.other.dataset.pg});lay(t.other)}else lay(leaf); done();
+    t.top.style.clipPath=''; turn=null; if(go){buzz(6);save(cur,{...D.get(cur),at:+t.other.dataset.pg});lay(t.other)}else lay(leaf); done();
   })(st)});
 }
 const flipTo=(dir,to)=>begin(dir,undefined,to)&&settle(true,to?620:720);
@@ -373,10 +350,10 @@ pages.addEventListener('pointermove',e=>{
   if(grab&&!car&&Math.hypot(e.clientX-grab.x,e.clientY-grab.y)>7){const g=grab;grab=null;held2=true;pageTake(g.st,e);return}
   if(!dr||e.pointerId!==dr.id)return; const dx=e.clientX-dr.x,dy=e.clientY-dr.y;
   if(!dr.on){if(Math.abs(dy)>14&&Math.abs(dy)>Math.abs(dx))return dr=null;if(Math.abs(dx)<12)return;if(!begin(dx<0?1:-1,dr.y))return dr=null;dr.on=true;pull=null;if(e.pointerType==='mouse'){getSelection().removeAllRanges();held2=true}try{pages.setPointerCapture(dr.id)}catch{}}
-  const W=turn.two?PW():pages.clientWidth,H=pages.clientHeight,m=Math.max(0,dx*-turn.dir)*(turn.two?1.4:2.1),up=turn.cy?-1:1; dr.v=(dx-(dr.lx||0))/Math.max(1,e.timeStamp-dr.t);dr.lx=dx;dr.t=e.timeStamp;
+  const W=pages.clientWidth,H=pages.clientHeight,m=Math.max(0,dx*-turn.dir)*2.1,up=turn.cy?-1:1; dr.v=(dx-(dr.lx||0))/Math.max(1,e.timeStamp-dr.t);dr.lx=dx;dr.t=e.timeStamp;
   turn.x=turn.dir>0?Math.max(-W,W-m):Math.min(W,-W+m); const k=1-Math.abs(turn.x)/W; turn.y=turn.cy+up*Math.max(0,k*H*.07+up*dy*.35*k); fold(turn);
 });
-const drop=ok=>{const d=dr;dr=null;if(!d?.on||!turn)return;const W=turn.two?PW():pages.clientWidth,done=(turn.dir>0?W-turn.x:W+turn.x)/(2*W);settle(ok&&(done>.38||(d.v||0)*-turn.dir>.45),300)};
+const drop=ok=>{const d=dr;dr=null;if(!d?.on||!turn)return;const W=pages.clientWidth,done=(turn.dir>0?W-turn.x:W+turn.x)/(2*W);settle(ok&&(done>.38||(d.v||0)*-turn.dir>.45),300)};
 const rzEnd=()=>{if(!rz)return;const{st,now}=rz;rz=null;if(now){const i=st.dataset.s;save(i,{...D.get(i),w:+(now/PW()).toFixed(3)})}};
 const colEnd=()=>{if(!col)return;const{on,t}=col;col=null;if(on){soak(t.closest('.ed'));jot(true);commit()}};
 pages.addEventListener('pointerup',e=>{colEnd();rzEnd();grab=null;br?inkUp(e):drop(true)}); pages.addEventListener('pointercancel',e=>{colEnd();rzEnd();grab=null;br?inkUp(e,true):drop(false)});
@@ -438,10 +415,18 @@ function seen(){
 }
 const FN=['жай','қолжазба','италик'], CN=['қара','күрең қызыл','сұр'];
 /* түймелер басылып жатқанда ауысып кетпесін: элементтің өзі қалады, іші ғана жаңарады */
-const FIRST=['b','m','font','color','table','ins','brush','rp','cp','chord','tab']; let barMore=false;
-/* жетеуден көп болса: алғашқылары, қасында шеврон. Шеврон қалғанын астынан шығарады */
-function foldBar(h){const t=mk('div');t.innerHTML=h;const L=[...t.children],keep=inCell()&&!br?['rp','cp','b','m','color']:FIRST;if(L.length>7){const k=a=>L.find(x=>x.dataset.a===a),top=keep.map(k).filter(Boolean).slice(0,5);top.push(k('undo'));const rest=L.filter(x=>!top.includes(x)&&x.dataset.a!=='ok'),c=mk('div');c.innerHTML=btn('more',ic('M7 10l5 5 5-5'),barMore?'Құралдарды жию':'Тағы құралдар',barMore);t.replaceChildren(...top,c.firstChild,k('ok'),...rest)}$('bar').classList.toggle('more',L.length>7&&barMore);$('bar').classList.toggle('full',L.length>7);return t}
-function fillBar(h){const t=foldBar(h);const B2=$('bar'),a=[...B2.children],b=[...t.children];if(a.length===b.length&&a.every((x,i)=>x.dataset.a===b[i].dataset.a))a.forEach((x,i)=>{x.className=b[i].className;x.setAttribute('aria-label',b[i].getAttribute('aria-label'));if(x.innerHTML!==b[i].innerHTML)x.innerHTML=b[i].innerHTML});else B2.replaceChildren(...b)}
+/* әр дәптердің құралдары: ортадағы негізгілері | шеврон астындағылары. Сол шетте қайтару, оң шетте шеврон мен птичка */
+const ORD={diary:'m ind cen',standup:'b m ind cen',music:'m ind cen',tab:'tab m ind cen',song:'chord m ind cen',konspekt:'b m table fold|font color ind cen brush',draft:'brush b m color|font ind cen table fold',own:'b m ins brush|font color ind cen',note:'b m color brush|font ind cen',cell:'rp cp b m|rm cm font color',ins:'back table tab chord',ink:'color bw er'};
+let barMore=false;
+function foldBar(h){
+  const t=mk('div');t.innerHTML=h;const g=a=>t.querySelector(`[data-a="${a}"]`),key=br?'ink':barMode==='ins'&&!inCell()?'ins':inCell()?'cell':nt?'note':kindOf(cur)||'own',[A,Z]=(ORD[key]||ORD.own).split('|').map(x=>x.split(' ').filter(g)),out=[];
+  /* 16 бағандық тор, әр түйме екі баған. Орта топ экранның дәл ортасында тұрады */
+  const put=(el,c,row=1)=>{if(el){el.style.gridArea=`${row}/${c}/${row+1}/${c+2}`;out.push(el)}}, mid=(L,row)=>L.forEach((a,i)=>put(g(a),9-L.length+i*2,row));
+  put(g('undo'),1); if(!Z)put(g('redo'),3); mid(A,1);
+  if(Z){const c=mk('div');c.innerHTML=btn('more',ic('M7 10l5 5 5-5'),barMore?'Құралдарды жию':'Тағы құралдар',barMore);put(c.firstChild,13)} put(g('ok'),15);
+  if(Z){put(g('redo'),1,2);mid(Z,2);put(g('tdel'),15,2)} t.replaceChildren(...out); $('bar').classList.toggle('more',!!Z&&barMore); return t;
+}
+function fillBar(h){const t=foldBar(h);const B2=$('bar'),a=[...B2.children],b=[...t.children];if(a.length===b.length&&a.every((x,i)=>x.dataset.a===b[i].dataset.a))a.forEach((x,i)=>{x.className=b[i].className;x.style.cssText=b[i].style.cssText;x.setAttribute('aria-label',b[i].getAttribute('aria-label'));if(x.innerHTML!==b[i].innerHTML)x.innerHTML=b[i].innerHTML});else B2.replaceChildren(...b)}
 function drawBar(){
   const cell=br?null:inCell(), w=br?{}:seen(), dot=i=>`<u style="background:${INKS[i]}"></u>`; let h;
   if(br)h=btn('er',ic(P.er),'Өшіргіш',br.er)+btn('bw',`<s style="width:${[5,10,17][br.w]}px;height:${[5,10,17][br.w]}px"></s>`,'Қалыңдығы: '+BWN[br.w])+btn('color',`<u style="background:${BRC[br.c]}"></u>`,'Түс: '+BRN[br.c],!br.er);
@@ -660,29 +645,48 @@ pages.addEventListener('focusout',e=>{const ed=e.target;if(!ed.classList?.contai
 
 /* аккордты түртсе, қалай басылатыны шағын терезеде */
 const cw=$('cw'); let cwS='';
-function showCw(s,r,ed){cwS=s;const k=ak();
+function showCw(s,r,ed){cwS=s;
   if(ed){const L=places(s),f=L.length?sf(L[placeNow(s)]):[null,null,null,null,null,null],on=f.filter(x=>x>0),hi=Math.max(0,...on);ce={f,b:hi<=5?1:Math.min(...on)}}else ce=null; cw.classList.toggle('big',!!ce); cw._r=r; fillCw(); cw.hidden=false;
-  const w=cw.offsetWidth,h=cw.offsetHeight;cw.style.left=Math.max(10,Math.min(innerWidth-w-10,r.left+r.width/2-w/2))+'px';cw.style.top=(r.bottom+h+12<innerHeight-(open('bar')?50:0)?r.bottom+8:Math.max(8,r.top-h-8))+'px'}
-function fillCw(){const s=cwS,k=ak();cw.innerHTML=ce?`<div class="h"><b>${esc(s)}</b><button data-c="b" aria-label="Қай ладтан басталады">${ce.b}-лад</button>${chs().own[ckey(s)]?`<button class="bin" data-c="del" aria-label="Өз суретімді өшіру">${BIN}</button>`:''}<button class="ok" data-c="ok" aria-label="Болды">${ic(P.ok)}</button></div><div class="dg">${frets(ce.f,ce.b)}</div>`
-  :`<div class="h"><b>${esc(s)}</b><button data-c="ak" aria-label="Аспап: ${AK[k]}">${AK[k]}</button>${k?'':`<button data-c="pen" aria-label="Суретін өзім салам">${ic(PENP)}</button>`}</div><div class="dg">${draw(s)}</div>`}
+  putCw()}
+/* терезенің орны мен өлшемі есте қалады: x, y экранның үлесі, k үлкейту */
+let cwP={k:1}; try{cwP={k:1,...JSON.parse(pref('cw')||'{}')}}catch{}
+function putCw(){
+  if(cw.hidden)return; cw.style.setProperty('--k',cwP.k); const w=cw.offsetWidth,h=cw.offsetHeight,H=innerHeight,r=cw._r; let x,y;
+  if(cwP.x!==undefined){x=cwP.x;y=cwP.y}else{x=r.left+r.width/2-w/2;y=r.bottom+h+12<H-($('bar').hidden?0:$('bar').offsetHeight+6)?r.bottom+8:r.top-h-8}
+  cw.style.left=Math.max(6,Math.min(innerWidth-w-6,x))+'px';cw.style.top=Math.max(6,Math.min(H-h-6,y))+'px';
+}
+addEventListener('resize',()=>requestAnimationFrame(putCw));
+let cwG=null;
+cw.addEventListener('pointerdown',e=>{
+  if(e.button||cwG)return; const z=e.target.closest('.cz'),d=e.target.closest('.dg'),q=cw.getBoundingClientRect(); if(!z&&e.target.closest('button')||d&&ce)return;
+  cwG={id:e.pointerId,z,d,x:e.clientX,y:e.clientY,l:q.left,t:q.top,w:q.width,k:cwP.k,on:!!z}; if(z){try{cw.setPointerCapture(e.pointerId)}catch{}}
+});
+cw.addEventListener('pointermove',e=>{
+  const g=cwG; if(!g||e.pointerId!==g.id)return; const dx=e.clientX-g.x,dy=e.clientY-g.y;
+  if(!g.on){if(Math.hypot(dx,dy)<7)return;/* суреттің үстінде жанға сырғытса аккордтың келесі орны, тік сүйресе терезе жылжиды */if(g.d&&!ak()&&places(cwS).length>1&&Math.abs(dx)>Math.abs(dy))return void(cwG=null);g.on=true;cw._mv=true;try{cw.setPointerCapture(e.pointerId)}catch{}}
+  if(g.z){cwP.k=Math.max(.75,Math.min((innerWidth-16)/(g.w/g.k),2.2,g.k*(g.w+(dx+dy)/2*1.2)/g.w));if(cwP.x===undefined){cwP.x=g.l;cwP.y=g.t}putCw()}else{cwP.x=g.l+dx;cwP.y=g.t+dy;putCw()}
+});
+for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(cwG?.id!==e.pointerId)return;const g=cwG;cwG=null;if(!g.on)return;cwP.x=parseFloat(cw.style.left);cwP.y=parseFloat(cw.style.top);pref('cw',JSON.stringify(cwP));setTimeout(()=>cw._mv=false,60)});
+function fillCw(){const s=cwS,k=ak();cw.innerHTML=ce?`<div class="h"><b>${esc(s)}</b><button data-c="b" aria-label="Қай ладтан басталады">${ce.b}-лад</button>${chs().own[ckey(s)]?`<button class="bin" data-c="del" aria-label="Өз суретімді өшіру">${BIN}</button>`:''}<button class="ok" data-c="ok" aria-label="Болды">${ic(P.ok)}</button><button data-c="x" aria-label="Жабу">${ic('M7 7l10 10M17 7 7 17')}</button></div><div class="dg">${frets(ce.f,ce.b)}</div><span class="cz"></span>`
+  :`<div class="h"><b>${esc(s)}</b><button data-c="ak" aria-label="Аспап: ${AK[k]}">${AK[k]}</button>${k?'':`<button data-c="pen" aria-label="Суретін өзім салам">${ic(PENP)}</button>`}<button data-c="x" aria-label="Жабу">${ic('M7 7l10 10M17 7 7 17')}</button></div><div class="dg">${draw(s)}</div><span class="cz"></span>`}
 const PENP='M5 19l1-4L16.500 4.500l3 3L9 18z';
 const hideCw=()=>{cw.hidden=true;ce=null};
 for(const n of['mousedown','pointerdown'])cw.addEventListener(n,e=>{e.preventDefault();e.stopPropagation()});
 swipeDg(cw,()=>cwS,fillCw);
 /* өз суреті: ішекті ладтың тұсынан түртсе нүкте қойылады, үстінен түртсе ашық не үнсіз болады */
 cw.addEventListener('click',e=>{
-  const k=e.target.closest('[data-c]')?.dataset.c; if(k==='ak'){pref('ak',1-ak());fillCw();if(cd)drawCh()} else if(k==='pen')showCw(cwS,cw._r,true);
+  if(cw._mv)return; const k=e.target.closest('[data-c]')?.dataset.c; if(k==='x')hideCw(); else if(k==='ak'){pref('ak',1-ak());fillCw();if(cd)drawCh()} else if(k==='pen')showCw(cwS,cw._r,true);
   else if(k==='b'){const n=ce.b%9+1;ce.f=ce.f.map(x=>x>0?x-ce.b+n:x);ce.b=n;fillCw()}
   else if(k==='ok'||k==='del'){const id=ckey(cwS),C=chs(),t=fs(ce.f);if(k==='del'||!ce.f.some(x=>x!==null)){delete C.own[id];delete C.pos[id]}else if(!places(cwS).includes(t)){C.own={...C.own,[id]:t};C.pos={...C.pos,[id]:t}}else C.pos={...C.pos,[id]:t};keep(C);flush();showCw(cwS,cw._r);if(cd)drawCh()}
   else if(ce){const v=e.target.closest('.dg')?.querySelector('svg');if(!v)return;const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(v.getScreenCTM().inverse()),i=Math.round((p.x-30)/17);if(i<0||i>5)return;const n=Math.min(4,Math.floor((p.y-20)/19))+ce.b;if(p.y<21)ce.f[i]=ce.f[i]===0?null:0;else ce.f[i]=ce.f[i]===n?0:n;buzz(6);fillCw()}
 });
-document.addEventListener('pointerdown',e=>{if(!cw.hidden&&!cw.contains(e.target))hideCw()},true); document.addEventListener('input',hideCw); pages.addEventListener('scroll',hideCw,true);
+
 
 /* аккорд пернесі: аккорд мәтіннің түрткен буынының тұсына түседі */
 let cd=null; const chp=$('chp'), cmk=mk('span','cmk');
 const edNow=()=>leaf.querySelector('.ed'), alX=al=>{const r=al.getBoundingClientRect();return r.left+(parseFloat(getComputedStyle(al).paddingLeft)||0)};
 const tokAt=(al,x)=>toks(al).find(k=>x>k.x-5&&x<k.x+wd(k.s)+5);
-function openCh(al,x){closePad();hideCw();if(!cd){const h=edNow().innerHTML;commit();document.activeElement?.blur();cd={h:[h]}}aimCh(al,x);look();if(al){const s=leaf.querySelector('.scr'),r=al.getBoundingClientRect(),lim=innerHeight-chp.offsetHeight-44;if(r.bottom>lim)s.scrollTop+=r.bottom-lim}}
+function openCh(al,x){closePad();if(!cd){const h=edNow().innerHTML;commit();document.activeElement?.blur();cd={h:[h]}}aimCh(al,x);look();if(al){const s=leaf.querySelector('.scr'),r=al.getBoundingClientRect(),lim=innerHeight-chp.offsetHeight-44;if(r.bottom>lim)s.scrollTop+=r.bottom-lim}}
 function aimCh(al,x){cd.al=al||null;if(al){const k=tokAt(al,x);cd.x=k?k.x:Math.max(0,x);cd.s=k?.s||''}drawCh()}
 function closeCh(){if(!cd)return;cd=null;cmk.remove();soak(edNow());commit();flush();look()}
 const VOW=/[аәеёиіоөуүұыэюяaeiou]/i, LET=/[\p{L}\p{M}'’-]/u;
@@ -880,16 +884,6 @@ function inkUp(e,no){if(!pts.delete(e.pointerId)||!str)return;const s=str;str=nu
 big.addEventListener('pointerdown',e=>{if(br)inkDown(e)}); big.addEventListener('pointermove',e=>{if(br)inkMove(e)}); big.addEventListener('pointerup',e=>{if(br)inkUp(e)}); big.addEventListener('pointercancel',e=>{if(br)inkUp(e,true)});
 
 /* ---- Бетбелгі ---- */
-const marks=$('marks');
-function drawMarks(){marks.innerHTML='';if(!mode)return;for(const[,p]of inBook(cur).filter(([,p])=>p.m)){const b=mk('button');b.dataset.pg=p.pg;b.textContent=p.m.t||'';b.style.background=TAB[p.m.c%5];b.setAttribute('aria-label',(p.m.t||'Бетбелгі')+', '+p.pg);b.className=p.pg===+leaf.dataset.pg?'on':'';marks.append(b)}}
-function nameMark(b){
-  const id=leaf.dataset.id,p=D.get(id),m=mk('div','me'); m.style.background=TAB[p.m.c%5]; m.innerHTML=`<textarea rows="1" maxlength="16" placeholder="Аты" aria-label="Бетбелгінің аты" autocomplete="off" spellcheck="false" enterkeyhint="done"></textarea><button class="ic bin" aria-label="Бетбелгіні өшіру" style="width:44px;height:44px;background:none;writing-mode:initial;display:grid">${BIN}</button>`;
-  const t=m.firstChild; t.value=p.m.t||''; b.replaceWith(m); t.focus({preventScroll:true});
-  t.oninput=()=>{oneLine(t);const q=D.get(id);if(q?.m)save(id,{...q,m:{...q.m,t:t.value.trim()}})}; t.onblur=()=>{flush();setTimeout(()=>{if(m.isConnected)drawMarks();look()},80)};
-  const k=m.lastChild; k.onpointerdown=k.onmousedown=e=>e.preventDefault(); k.onclick=()=>{const{m:_,...q}=D.get(id);save(id,q);m.remove();sweep(id);if(!D.get(id))delete leaf.dataset.id;drawMarks();look()};
-}
-marks.addEventListener('click',e=>{const b=e.target.closest('button[data-pg]');if(!b||turn||br)return;const n=+b.dataset.pg,h=+leaf.dataset.pg;n===h?nameMark(b):flipTo(n>h?1:-1,n)});
-$('mk').onclick=()=>{const id=leaf.dataset.id||born(leaf);save(id,{...D.get(id),m:{t:'',c:inBook(cur).filter(([,p])=>p.m).length%5}});drawMarks();const b=marks.querySelector('.on');if(b)nameMark(b);look()};
 
 /* ---- Дәптерді ашу, жабу ---- */
 async function openBook(id,pg,quick){
@@ -910,7 +904,7 @@ async function closeSheet(){
 const gridEl=$('grid'); let heldG=false;
 function openOver(){if(!mode||open('over'))return;closePad();closeCh();commit();document.activeElement?.blur();if(br)brush(false);hushAudio();$('over').hidden=false;drawGrid();look();gridEl.querySelector('.now')?.scrollIntoView({block:'center'})}
 function drawGrid(){gridEl.innerHTML='';const L=inBook(cur),n=Math.max(lastPg(cur),1);for(let i=1;i<=n;i++){const e=L.find(([,p])=>p.pg===i),p=e?.[1],g=mk('div','pg'+(i===+leaf.dataset.pg?' now':''));g.dataset.n=i;if(e)g.dataset.id=e[0];g.setAttribute('role','button');g.setAttribute('aria-label',i+'-бет');
-  g.innerHTML=`<div>${p?.m?`<i style="background:${TAB[p.m.c%5]}"></i>`:''}${p?.v?.length?ic(I.play):''}${p?.ttl?`<b>${esc(p.ttl)}</b>`:''}<p>${esc((p?.t||'').slice(0,260))}</p></div><span>${i}</span>`;
+  g.innerHTML=`<div>${p?.v?.length?ic(I.play):''}${p?.ttl?`<b>${esc(p.ttl)}</b>`:''}<p>${esc((p?.t||'').slice(0,260))}</p></div><span>${i}</span>`;
   if(p?.d?.length||e&&stuck(e[0]).length){const b=g.firstChild,s=document.createElementNS(NS,'svg');s.setAttribute('viewBox',`0 0 ${innerWidth} ${innerWidth*4/3}`);s.style.cssText='position:absolute;inset:0;width:100%;height:100%;fill:none';strokes(s,p.d,innerWidth);for(const[,k]of stuck(e[0])){if(k.z)continue;const r=document.createElementNS(NS,'rect');for(const[a,v]of Object.entries({x:k.x*innerWidth,y:k.y*innerWidth,width:innerWidth*(k.w||.38),height:innerWidth*(k.w||.38),rx:16,fill:PAP[k.col%5]}))r.setAttribute(a,v);s.append(r)}b.append(s)}
   gridEl.append(g)}
   const a=mk('div','pg add');a.setAttribute('role','button');a.setAttribute('aria-label','Бет қосу');a.innerHTML=`<div>${ic('M12 5v14M5 12h14')}</div><span>&nbsp;</span>`;gridEl.append(a)}
@@ -931,7 +925,7 @@ gridEl.addEventListener('pointermove',e=>{if(gc&&!car&&Math.hypot(e.clientX-gc.x
 $('copy').onclick=()=>{$('cp').hidden=false;look()};
 $('cpOut').onclick=async()=>{
   const b=$('cpOut').lastElementChild,was=b.textContent; b.textContent='Дайындалып жатыр…'; flush(); const url64=x=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(x)});
-  try{const parts=['{"dapter":25,"k":',JSON.stringify([...D]),',"a":{'];let f=true;for(const[,p]of D)for(const v of p.v||[]){const x=await tx('a','readonly',s=>s.get(v.id));if(x){parts.push((f?'':',')+JSON.stringify(v.id)+':'+JSON.stringify(await url64(x)));f=false}}parts.push('}}');
+  try{const parts=['{"dapter":26,"k":',JSON.stringify([...D]),',"a":{'];let f=true;for(const[,p]of D)for(const v of p.v||[]){const x=await tx('a','readonly',s=>s.get(v.id));if(x){parts.push((f?'':',')+JSON.stringify(v.id)+':'+JSON.stringify(await url64(x)));f=false}}parts.push('}}');
     const a=mk('a');a.href=URL.createObjectURL(new Blob(parts,{type:'application/json'}));a.download='note '+dayKey(Date.now())+'.json';B.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);say('Сақталды')}
   catch{say('Көшірме шықпады')} b.textContent=was;
 };
@@ -945,7 +939,7 @@ async function bring(j){
     if(mine&&inBook(mine[0]).length){map[id]=mine[0];off[id]=lastPg(mine[0])}else{if(mine)save(mine[0],null);save(id,b)}added++}
   for(const[id,v]of j.k){if(typeof id!=='string'||!v||v.k==='b'||D.has(id)||id==='meta')continue;const vs=(Array.isArray(v.v)?v.v:[]).map(x=>({id:str(x.id),name:str(x.name),sec:num(x.sec),bars:(x.bars||[]).map(num)}));
     if(v.k==='c'){if(D.has('chords'))continue;const ok=o=>Object.fromEntries(Object.entries(o||{}).filter(([,x])=>/^((\d{1,2}|x),){5}(\d{1,2}|x)$/.test(x)));save('chords',{k:'c',c:0,own:ok(v.own),pos:ok(v.pos)});continue}
-    {const p={c:num(v.c),t:str(v.t),h:limed(scrubText(untab(str(htm(v))))),v:vs,...(Array.isArray(v.d)&&v.d.length?{d:v.d.map(s=>({c:num(s.c),w:num(s.w),p:(s.p||[]).map(num),...(/^\w{1,12}$/.test(s.z||'')?{z:s.z}:{})}))}:{})};if(v.k==='s')save(id,{k:'s',...p,col:num(v.col),r:num(v.r),...(v.on?{on:str(v.on),x:num(v.x),y:num(v.y),...(v.w?{w:num(v.w)}:{}),...(/^\w{1,12}$/.test(v.z||'')?{z:v.z}:{})}:{})});else if(v.nb)save(id,{...p,nb:map[v.nb]||str(v.nb),pg:(num(v.pg)||1)+(off[v.nb]||0),...(v.m?{m:{t:str(v.m.t),c:num(v.m.c)}}:{}),...(v.e?{e:1}:{}),d:p.d||[]});if(v.nb)save(id,{...D.get(id),ttl:str(v.ttl),...(v.cp?{cp:Math.min(7,num(v.cp))}:{}),...(old?lower(D.get(id)):{})});else if(v.on&&old)save(id,{...D.get(id),y:num(v.y)+TH()})}added++}
+    {const p={c:num(v.c),t:str(v.t),h:limed(scrubText(untab(str(htm(v))))),v:vs,...(Array.isArray(v.d)&&v.d.length?{d:v.d.map(s=>({c:num(s.c),w:num(s.w),p:(s.p||[]).map(num),...(/^\w{1,12}$/.test(s.z||'')?{z:s.z}:{})}))}:{})};if(v.k==='s')save(id,{k:'s',...p,col:num(v.col),r:num(v.r),...(v.on?{on:str(v.on),x:num(v.x),y:num(v.y),...(v.w?{w:num(v.w)}:{}),...(/^\w{1,12}$/.test(v.z||'')?{z:v.z}:{})}:{})});else if(v.nb)save(id,{...p,nb:map[v.nb]||str(v.nb),pg:(num(v.pg)||1)+(off[v.nb]||0),...(v.e?{e:1}:{}),d:p.d||[]});if(v.nb)save(id,{...D.get(id),ttl:str(v.ttl)||str(v.m?.t),...(v.cp?{cp:Math.min(7,num(v.cp))}:{}),...(old?lower(D.get(id)):{})});else if(v.on&&old)save(id,{...D.get(id),y:num(v.y)+TH()})}added++}
   for(const[id,u]of Object.entries(j.a||{}))if(/^data:audio\//.test(u)){const b=await(await fetch(u)).blob();await tx('a','readwrite',s=>{s.put(b,id)})}
   for(const[b]of books()){let n=0;for(const[id,p]of inBook(b)){n=Math.max(n+1,p.pg);if(p.pg!==n)save(id,{...p,pg:n})}}
   for(const[id,s]of all(v=>v.k==='s'&&v.on&&!D.has(v.on))){const{on,...r}=s;save(id,r)} kinds(); if(acc)canon(); flush(); drawShelf(); return added;
@@ -964,9 +958,9 @@ $('tocEd').onclick=()=>{closeToc();const s=slotOf(tocId);edit(s);s.scrollIntoVie
 const low=s=>s.toLocaleLowerCase('kk');
 function hits(){
   const raw=$('q').value.trim(),q=low(raw),h=$('hits');h.innerHTML='';if(!q)return;
-  const r=all(v=>v.k!=='b'&&v.k!=='m'&&v.k!=='c'&&low([v.ttl||'',v.m?.t||'',v.t||'',...(v.v||[]).map(x=>x.name||'')].join('\n')).includes(q)).reverse();
+  const r=all(v=>v.k!=='b'&&v.k!=='m'&&v.k!=='c'&&low([v.ttl||'',v.t||'',...(v.v||[]).map(x=>x.name||'')].join('\n')).includes(q)).reverse();
   for(const[id,p]of r.slice(0,100)){
-    const i=low(p.t||'').indexOf(q),b=mk('button','row'),t=mk('b'),s=mk('span'),pg=p.k?D.get(p.on):p;t.textContent=(i>=0?(i>24?'…':'')+p.t.slice(i>24?i-18:0):gist(p)||p.m?.t||'').replace(/\s+/g,' ').slice(0,160);
+    const i=low(p.t||'').indexOf(q),b=mk('button','row'),t=mk('b'),s=mk('span'),pg=p.k?D.get(p.on):p;t.textContent=(i>=0?(i>24?'…':'')+p.t.slice(i>24?i-18:0):gist(p)||'').replace(/\s+/g,' ').slice(0,160);
     s.textContent=pg?(D.get(pg.nb)?.name||'Атсыз')+(pg.ttl?', '+pg.ttl:'')+', '+pg.pg:'Стикер'; b.append(t,s); b.onclick=()=>{document.activeElement?.blur();pg?openBook(pg.nb,pg.pg):openNote(id,b)};h.append(b);
   }
   if(!r.length){const p=mk('p','empty');p.textContent='«'+raw+'» табылмады';h.append(p)}
@@ -1070,7 +1064,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(rec)sto
 addEventListener('pagehide',()=>{commit();flush()});
 
 /* ---- Жаңарту: ашқанда не қайта кіргенде жаңа нұсқа болса, өзі ауысады ---- */
-const VER='25';
+const VER='26';
 const idle=()=>!(mode||rec||nt||open('cp')||open('toc')||shelf.querySelector('.edit')||!$('find').hidden);
 /* жаңа нұсқа артта жүктеліп болған соң, басты бетте тұрғанда ауысады */
 let newer=false; const SW=navigator.serviceWorker, hadSW=!!SW?.controller; SW?.addEventListener('controllerchange',()=>{if(hadSW){newer=true;fresh()}});

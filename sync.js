@@ -60,8 +60,8 @@ function clash(id,L,R,r){
   else{
     const a=L.t||'',b=R.t||'',keepR=b!==a&&b.includes(a),two=L.h!==R.h&&!keepR&&!a.includes(b)&&(b.trim()||RICH.test(R.h||'')), J=s=>JSON.stringify(s), d=[...(L.d||[])];
     for(const s of R.d||[])if(!d.some(x=>J(x)===J(s)))d.push(s);
-    N={...R,...L,...(keepR?{h:R.h,t:R.t}:{}),...(d.length?{d}:{}),v:[...(L.v||[]),...(R.v||[]).filter(v=>!L.v?.some(x=>x.id===v.id))],ttl:L.ttl||R.ttl||''}; if(!L.k&&!N.m&&R.m)N.m=R.m;
-    if(two){const n=newId(),{d:_,m,...o}=R;if(L.k==='s'){const{on,x,y,...q}=o;save(n,{...q,c:R.c+1,v:[]})}else{for(const[i,p]of inBook(L.nb))if(p.pg>L.pg&&i!==id)save(i,{...p,pg:p.pg+1});save(n,{...o,nb:L.nb,c:R.c+1,pg:L.pg+1,v:[],h:(R.h||'').replace(/<div class="vs"[^>]*><\/div>/g,'')})}}
+    N={...R,...L,...(keepR?{h:R.h,t:R.t}:{}),...(d.length?{d}:{}),v:[...(L.v||[]),...(R.v||[]).filter(v=>!L.v?.some(x=>x.id===v.id))],ttl:L.ttl||R.ttl||''};
+    if(two){const n=newId(),{d:_,...o}=R;if(L.k==='s'){const{on,x,y,...q}=o;save(n,{...q,c:R.c+1,v:[]})}else{for(const[i,p]of inBook(L.nb))if(p.pg>L.pg&&i!==id)save(i,{...p,pg:p.pg+1});save(n,{...o,nb:L.nb,c:R.c+1,pg:L.pg+1,v:[],h:(R.h||'').replace(/<div class="vs"[^>]*><\/div>/g,'')})}}
   }
   SY.set(id,{r}); save(id,N); return true;
 }
@@ -73,7 +73,7 @@ function unDup(){
 }
 function redraw(ch){
   if(car||turn)return setTimeout(()=>redraw(ch),700); if(open('over'))drawGrid();
-  if(mode&&leaf){const n=+leaf.dataset.pg,id=leaf.dataset.id,q=id&&D.get(id),hit=!ch||ch.has(id)||[...ch].some(i=>{const p=D.get(i);return p&&(p.nb===cur&&(p.pg===n||duo())||p.on&&p.on===id)})||id&&!q;if(hit&&!editing()&&!document.activeElement?.matches?.('.ttl'))lay(pageOf(q&&q.nb===cur?q.pg:n),leaf.querySelector('.scr').scrollTop);else drawNums()}
+  if(mode&&leaf){const n=+leaf.dataset.pg,id=leaf.dataset.id,q=id&&D.get(id),hit=!ch||ch.has(id)||[...ch].some(i=>{const p=D.get(i);return p&&(p.nb===cur&&p.pg===n||p.on&&p.on===id)})||id&&!q;if(hit&&!editing()&&!document.activeElement?.matches?.('.ttl'))lay(pageOf(q&&q.nb===cur?q.pg:n),leaf.querySelector('.scr').scrollTop);else drawNums()}
   else if(!nt&&!shelf.querySelector('.edit')&&!open('toc'))drawShelf();
 }
 function clean(v){
@@ -82,7 +82,7 @@ function clean(v){
   if(v.k==='c'){const f=o=>Object.fromEntries(Object.entries(o||{}).filter(([,x])=>/^((\d{1,2}|x),){5}(\d{1,2}|x)$/.test(x)));return{k:'c',c:0,own:f(v.own),pos:f(v.pos)}}
   const p={c:N(v.c),t:S(v.t),h:scrubText(S(htm(v))),v:V,...(Array.isArray(v.d)?{d:v.d.map(s=>({c:N(s.c),w:N(s.w),p:(s.p||[]).map(N),...Z(s)}))}:{})};
   if(v.k==='s')return{k:'s',...p,col:N(v.col),r:N(v.r),...(v.on?{on:S(v.on),x:N(v.x),y:N(v.y),...Z(v)}:{}),...(v.w?{w:N(v.w)}:{})};
-  return{...p,nb:S(v.nb),pg:Math.max(1,N(v.pg)),ttl:S(v.ttl),...(v.m?{m:{t:S(v.m.t),c:N(v.m.c)}}:{}),...(v.e?{e:1}:{}),...(v.cp?{cp:Math.min(7,N(v.cp))}:{})};
+  return{...p,nb:S(v.nb),pg:Math.max(1,N(v.pg)),ttl:S(v.ttl)||S(v.m?.t),...(v.e?{e:1}:{}),...(v.cp?{cp:Math.min(7,N(v.cp))}:{})};
 }
 
 /* ---- Жіберу ---- */
@@ -110,7 +110,7 @@ const wakeFar=()=>{if(acc&&far){far.wake();if(live)voices()}else if(acc)startFar
 function drawAc(){
   if(!open('cp'))return; const b=$('acIn'),t=b.children[0],s=b.children[1]; $('acOut').hidden=!acc;
   t.textContent=acc?acc.mail||'Аккаунт':'Google арқылы кіру';
-  s.textContent=acSt==='in'?'Кіріп жатыр…':!acc?'Жазбаларың телефонда да, ноутбукта да бірдей болады':acSt==='out'?'Аккаунттан шығып кетіпті. Қайта кіру үшін түрт':acSt==='deny'?'Сервер рұқсат бермеді':!live?(navigator.onLine?'Қосылып жатыр…':'Интернет жоқ. Қосылғанда өзі жіберіледі'):!ready||acc.first?'Жазбалар жүктеліп жатыр…':unsent()?'Жіберіліп жатыр…':'Бәрі сақталды';
+  s.textContent=acSt==='in'?'Кіріп жатыр…':!acc?'Жазбаларың басқа құрылғыда да бірдей болады':acSt==='out'?'Аккаунттан шығып кетіпті. Қайта кіру үшін түрт':acSt==='deny'?'Сервер рұқсат бермеді':!live?(navigator.onLine?'Қосылып жатыр…':'Интернет жоқ. Қосылғанда өзі жіберіледі'):!ready||acc.first?'Жазбалар жүктеліп жатыр…':unsent()?'Жіберіліп жатыр…':'Бәрі сақталды';
 }
 $('copy').addEventListener('click',()=>{outN=0;$('acOut').children[0].textContent='Шығу';drawAc();loadFar().then(()=>far.init(onUser)).catch(()=>{})});
 $('acIn').onclick=async()=>{
