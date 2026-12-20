@@ -56,7 +56,7 @@ function clash(id,L,R,r){
   if(!R){if(L)mark(id,{r,d:1});else mark(id,{r});return false}
   if(!L){save(id,R,true);mark(id,{r});return true}
   let N;
-  if(L.k==='b')N={...R,...L}; else if(L.k==='c')N={...L,own:{...R.own,...L.own},pos:{...R.pos,...L.pos}};
+  if(L.k==='b')N={...R,...L}; else if(L.k==='c')N={...L,own:Object.fromEntries([...new Set([...Object.keys(R.own||{}),...Object.keys(L.own||{})])].map(k=>[k,[...new Set([R.own?.[k],L.own?.[k]].filter(Boolean).join('|').split('|'))].join('|')])),pos:{...R.pos,...L.pos}};
   else{
     const a=L.t||'',b=R.t||'',keepR=b!==a&&b.includes(a),two=L.h!==R.h&&!keepR&&!a.includes(b)&&(b.trim()||RICH.test(R.h||'')), J=s=>JSON.stringify(s), d=[...(L.d||[])];
     for(const s of R.d||[])if(!d.some(x=>J(x)===J(s)))d.push(s);
@@ -79,10 +79,10 @@ function redraw(ch){
 function clean(v){
   const S=x=>String(x??''),N=x=>+x||0,Z=s=>/^\w{1,12}$/.test(s.z||'')?{z:s.z}:{},V=(Array.isArray(v.v)?v.v:[]).filter(x=>/^\w+$/.test(x?.id)).map(x=>({id:x.id,name:S(x.name),sec:N(x.sec),bars:(x.bars||[]).map(N)}));
   if(v.k==='b')return{k:'b',c:N(v.c),name:S(v.name),...(IMG.test(v.img||'')?{img:v.img}:{}),cover:N(v.cover)<0?-1:N(v.cover)%COV.length,at:N(v.at)||1,...(KD[v.kd]?{kd:v.kd}:{})};
-  if(v.k==='c'){const f=o=>Object.fromEntries(Object.entries(o||{}).filter(([,x])=>/^((\d{1,2}|x),){5}(\d{1,2}|x)$/.test(x)));return{k:'c',c:0,own:f(v.own),pos:f(v.pos)}}
+  if(v.k==='c'){return{k:'c',c:0,own:FRS(v.own),pos:FRS(v.pos)}}
   const p={c:N(v.c),t:S(v.t),h:scrubText(S(htm(v))),v:V,...(Array.isArray(v.d)?{d:v.d.map(s=>({c:N(s.c),w:N(s.w),p:(s.p||[]).map(N),...Z(s)}))}:{})};
   if(v.k==='s')return{k:'s',...p,col:N(v.col),r:N(v.r),...(v.on?{on:S(v.on),x:N(v.x),y:N(v.y),...Z(v)}:{}),...(v.w?{w:N(v.w)}:{})};
-  return{...p,nb:S(v.nb),pg:Math.max(1,N(v.pg)),ttl:S(v.ttl)||S(v.m?.t),...(v.e?{e:1}:{}),...(v.cp?{cp:Math.min(7,N(v.cp))}:{})};
+  return{...p,nb:S(v.nb),pg:Math.max(1,N(v.pg)),ttl:S(v.ttl)||S(v.m?.t),...(v.e?{e:1}:{}),...(v.cp?{cp:Math.min(7,N(v.cp))}:{}),...(PN(v.pn).length?{pn:PN(v.pn)}:{})};
 }
 
 /* ---- Жіберу ---- */
