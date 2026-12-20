@@ -48,7 +48,7 @@ function apply(x){
   if(busyId(id,x.x)){hold.set(id,x);return false}
   const R=x.x?null:clean(JSON.parse(x.j)), L=D.get(id);
   if(S?.d||!S&&L&&L.k==='c')return clash(id,L,R,r);
-  for(const v of L?.v||[])if(!R?.v?.some(y=>y.id===v.id)&&![...D].some(([i,p])=>i!==id&&p.v?.some(y=>y.id===v.id)))tx('a','readwrite',s=>{s.delete(v.id)}).catch(()=>{});
+  for(const v of blobs(L))if(!blobs(R).some(y=>y.id===v.id)&&![...D].some(([i,p])=>i!==id&&blobs(p).some(y=>y.id===v.id)))tx('a','readwrite',s=>{s.delete(v.id)}).catch(()=>{});
   save(id,R,true); mark(id,{r}); return true;
 }
 /* екі құрылғыда да өзгерсе: мәтін ешқашан жоғалмайды, екіншісі қасына бөлек бет болып түседі */
@@ -73,7 +73,7 @@ function unDup(){
 }
 function redraw(ch){
   if(car||turn)return setTimeout(()=>redraw(ch),700); if(open('over'))drawGrid();
-  if(mode&&leaf){const n=+leaf.dataset.pg,id=leaf.dataset.id,q=id&&D.get(id),hit=!ch||ch.has(id)||[...ch].some(i=>{const p=D.get(i);return p&&(p.nb===cur&&p.pg===n||p.on&&p.on===id)})||id&&!q;if(hit&&!editing()&&!document.activeElement?.matches?.('.ttl'))lay(pageOf(q&&q.nb===cur?q.pg:n),leaf.querySelector('.scr').scrollTop);else drawName()}
+  if(mode&&leaf){const n=+leaf.dataset.pg,id=leaf.dataset.id,q=id&&D.get(id),hit=!ch||ch.has(id)||[...ch].some(i=>{const p=D.get(i);return p?p.nb===cur&&p.pg===n||p.on&&p.on===id||!!leaf.querySelector(`.st[data-s="${i}"]`):!!leaf.querySelector(`.st[data-s="${i}"]`)})||id&&!q;if(hit&&!editing()&&!document.activeElement?.matches?.('.ttl'))lay(pageOf(q&&q.nb===cur?q.pg:n),leaf.querySelector('.scr').scrollTop);else drawName()}
   else if(!nt&&!shelf.querySelector('.edit')&&!open('toc'))drawShelf();
 }
 function clean(v){
@@ -81,7 +81,7 @@ function clean(v){
   if(v.k==='b')return{k:'b',c:N(v.c),name:S(v.name),...(IMG.test(v.img||'')?{img:v.img}:{}),cover:N(v.cover)<0?-1:N(v.cover)%COV.length,at:N(v.at)||1,...(KD[v.kd]?{kd:v.kd}:{})};
   if(v.k==='c'){return{k:'c',c:0,own:FRS(v.own),pos:FRS(v.pos)}}
   const p={c:N(v.c),t:S(v.t),h:scrubText(S(htm(v))),v:V,...(Array.isArray(v.d)?{d:v.d.map(s=>({c:N(s.c),w:N(s.w),p:(s.p||[]).map(N),...Z(s)}))}:{})};
-  if(v.k==='s')return{k:'s',...p,col:N(v.col),r:N(v.r),...(v.on?{on:S(v.on),x:N(v.x),y:N(v.y),...Z(v)}:{}),...(v.w?{w:N(v.w)}:{})};
+  if(v.k==='s')return{k:'s',...p,...(/^\w{1,40}$/.test(v.im||'')?{im:v.im,ar:N(v.ar)||1}:{}),col:N(v.col),r:N(v.r),...(v.on?{on:S(v.on),x:N(v.x),y:N(v.y),...Z(v)}:{}),...(v.w?{w:N(v.w)}:{})};
   return{...p,nb:S(v.nb),pg:Math.max(1,N(v.pg)),ttl:S(v.ttl)||S(v.m?.t),...(v.e?{e:1}:{}),...(v.cp?{cp:Math.min(7,N(v.cp))}:{}),...(PN(v.pn).length?{pn:PN(v.pn)}:{})};
 }
 
@@ -93,16 +93,16 @@ async function pushNow(){
     if(!caught){const l=await far.since(acc.uid,since());caught=true;take(l)}
     const ids=[...SY].filter(([k,s])=>s.d&&!k.startsWith('a:')).map(([k])=>k); let up={},snap=[],size=0;
     const send=async()=>{if(!snap.length)return;const u=up,n=snap;up={};snap=[];size=0;await far.push(acc.uid,u);for(const[id,v]of n)if(D.get(id)===v){const{d,...s}=SY.get(id)||{};mark(id,s)}};
-    for(const id of ids){const v=D.get(id);for(const x of v?.v||[])await sendVoice(x.id);const j=v&&JSON.stringify(v);up[id]=v?{by:dev,j}:{by:dev,x:1};snap.push([id,v]);size+=j?.length||0;if(size>3e6)await send()} await send();
+    for(const id of ids){const v=D.get(id);for(const x of blobs(v))await sendVoice(x.id);const j=v&&JSON.stringify(v);up[id]=v?{by:dev,j}:{by:dev,x:1};snap.push([id,v]);size+=j?.length||0;if(size>3e6)await send()} await send();
     for(const[k,s]of[...SY])if(k.startsWith('a:')&&s.x){await far.voiceDel(acc.uid,k.slice(2));mark(k,null)}
   }catch(e){if(/permission/i.test(e?.code||e?.message||''))acSt='deny'}
   busyPush=false; drawAc(); if(unsent()&&live&&acSt!=='deny')pushSoon(2500);
 }
 async function sendVoice(id){if(SY.get('a:'+id)?.u)return;const b=await tx('a','readonly',s=>s.get(id));if(!b)return;const u=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)}),i=u.indexOf(','),P=[];for(let k=i+1;k<u.length;k+=6e5)P.push(u.slice(k,k+6e5));await far.voicePut(acc.uid,id,b.type||'audio/webm',P);mark('a:'+id,{u:1})}
 const getting=new Map();
-function needVoice(id){if(!acc||!far)return Promise.resolve(null);if(getting.has(id))return getting.get(id);const p=far.voiceGet(acc.uid,id).then(async x=>{if(!x)return null;const b=await(await fetch('data:'+(/^audio\/[\w.+-]+/.exec(x.t)||['audio/webm'])[0]+';base64,'+x.p.join(''))).blob();await tx('a','readwrite',s=>{s.put(b,id)});mark('a:'+id,{u:1});return b}).catch(()=>null).finally(()=>getting.delete(id));getting.set(id,p);return p}
+function needVoice(id){if(!acc||!far)return Promise.resolve(null);if(getting.has(id))return getting.get(id);const p=far.voiceGet(acc.uid,id).then(async x=>{if(!x)return null;const b=await(await fetch('data:'+(/^(audio\/[\w.+-]+|image\/(webp|jpeg)$)/.exec(x.t)||['audio/webm'])[0]+';base64,'+x.p.join(''))).blob();await tx('a','readwrite',s=>{s.put(b,id)});mark('a:'+id,{u:1});return b}).catch(()=>null).finally(()=>getting.delete(id));getting.set(id,p);return p}
 /* дауыстар артынан біртіндеп жүктеледі, сонда интернетсіз де ойнайды */
-let vq=false; async function voices(){if(vq||!acc)return;vq=true;try{const have=new Set(await tx('a','readonly',s=>s.getAllKeys()));for(const p of[...D.values()])for(const v of p.v||[])if(!have.has(v.id)&&live)await needVoice(v.id)}catch{}vq=false}
+let vq=false; async function voices(){if(vq||!acc)return;vq=true;try{const have=new Set(await tx('a','readonly',s=>s.getAllKeys()));for(const p of[...D.values()])for(const v of blobs(p))if(!have.has(v.id)&&live){await needVoice(v.id);if(p.im)picFill(p.im)}}catch{}vq=false}
 const dropVoice=id=>{if(acc){SY.set('a:'+id,{x:1});syD.add('a:'+id);pushSoon()}};
 const wakeFar=()=>{if(acc&&far){far.wake();if(live)voices()}else if(acc)startFar()};
 
