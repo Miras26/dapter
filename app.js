@@ -19,7 +19,7 @@ function sq(x,y,w,h,r,n=4,s=20){
 
 
 /* ---- Мұқабалар: c мата, s түбі, t жазу түсі. PAP стикер, TAB бетбелгі түстері ---- */
-const COV=[{c:'#3b3b39',s:'#2b2b29',t:'#fff'},{c:'#5ba6c6',s:'#4690b0',t:'#0b2833'},{c:'#ea8fab',s:'#d4738f',t:'#3a0c1c'},{c:'#ecbe34',s:'#d3a31c',t:'#2e2203'},{c:'#b34a2a',s:'#963a1e',t:'#fff'},{c:'#46734a',s:'#365c3a',t:'#fff'}];
+const COV=[{c:'#3b3b39',s:'#2b2b29',t:'#fff'},{c:'#5ba6c6',s:'#4690b0',t:'#0b2833'},{c:'#ea8fab',s:'#d4738f',t:'#3a0c1c'},{c:'#ecbe34',s:'#d3a31c',t:'#2e2203'},{c:'#b34a2a',s:'#963a1e',t:'#fff'},{c:'#46734a',s:'#365c3a',t:'#fff'},{c:'#cfc2ad',s:'#b9aa92',t:'#2e2618'}];
 const PAP=['#ffe384','#f8c0cd','#bbdfee','#cfe6ab','#fbcda3'], TAB=['#f4bb3a','#ee8da5','#69b1d2','#97bf5c','#f19a55'];
 const INKS=['#17161a','#8c1c1c','rgba(23, 22, 26, 0.45)'], MARK='rgba(200, 255, 0, 0.65)', LIME=/200,\s*255,\s*0\b/, limed=h=>(h||'').replace(/rgba?\(255,\s*208,\s*40[^)]*\)/g,MARK);
 const SH=sq(0,0,196,262,52);
@@ -35,7 +35,7 @@ document.querySelectorAll('.bin').forEach(b=>b.innerHTML=BIN);
 
 /* ---- Сақтау: телефонның ішінде. 'k' жазбалар, 'a' дауыстар ----
    дәптер {k:'b',c,name,cover,at}
-   бет    {c,nb,pg,ttl,h,t,v:[{id,name,sec,bars}],d:[{c,w,p}],m:{t,c},e}   e әдейі қосылған бос бет, h безендірілген мәтін, t жай мәтін, d кисть, m бетбелгі
+   бет    {c,nb,pg,ttl,h,t,v:[{id,name,sec,bars}],d:[{c,w,p}],m:{t,c},e}   e әдейі қосылған бос бет, sk стендап түрі, h безендірілген мәтін, t жай мәтін, d кисть, m бетбелгі
    стикер {k:'s',c,h,t,v,col,r,on,x,y}   on: жабысқан бетінің id-і, жоқ болса үстелде */
 const D=new Map(); let db; const dirty=new Map(); let saveT;
 const tx=(s,m,f)=>new Promise((ok,no)=>{const t=db.transaction(s,m),r=f(t.objectStore(s));t.oncomplete=()=>ok(r?.result);t.onerror=t.onabort=()=>no(t.error)});
@@ -46,9 +46,12 @@ function flush(){
 function save(id,v){v?D.set(id,v):D.delete(id);dirty.set(id,v||null);clearTimeout(saveT);saveT=setTimeout(flush,250)}
 addEventListener('pagehide',flush);
 const all=f=>[...D].filter(([,v])=>f(v)).sort((a,b)=>a[1].c-b[1].c);
-const books=()=>all(v=>v.k==='b'), inBook=n=>all(v=>!v.k&&v.nb===n).sort((a,b)=>a[1].pg-b[1].pg);
+/* жеті тұрақты дәптер: аты, түсі, өз құралдары. Өшірілмейді */
+const KD={diary:['Күнделік',0,'ind m'],konspekt:['Конспект',1,'ind b m brush color table'],tab:['Табулатура',5,'ind m tab'],song:['Әндер',2,'ind m chord'],music:['Музыка',3,'ind m'],standup:['Стендап',4,'ind b m'],draft:['Черновик',6,'ind b m brush font color table']}, KI=Object.keys(KD), SK=['Сценарий','Разгон'];
+const kindOf=n=>D.get(n)?.kd, rank=b=>{const i=KI.indexOf(b.kd);return i<0?99:i};
+const books=()=>all(v=>v.k==='b').sort((a,b)=>rank(a[1])-rank(b[1])), inBook=n=>all(v=>!v.k&&v.nb===n).sort((a,b)=>a[1].pg-b[1].pg);
 const loose=()=>all(v=>v.k==='s'&&!v.on).reverse(), stuck=id=>id?all(v=>v.k==='s'&&v.on===id):[];
-const has=p=>!!(p&&(p.t?.trim()||p.v?.length||p.d?.length||p.ttl?.trim()||p.m||p.e||/<table/.test(p.h||'')));
+const has=p=>!!(p&&(p.t?.trim()||p.v?.length||p.d?.length||p.ttl?.trim()||p.m||p.e||/<table|class="ch"/.test(p.h||'')));
 const full=(p,id)=>has(p)||stuck(id).length>0;
 const lastPg=n=>inBook(n).reduce((m,[i,p])=>full(p,i)?Math.max(m,p.pg):m,0);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -70,12 +73,13 @@ function renew(){
   save('meta',{k:'m',c:0,ver:6});
 }
 
+function kinds(){for(const k of KI){const B=books();if(B.some(b=>b[1].kd===k))continue;const b=B.find(b=>!b[1].kd&&b[1].name?.trim()===KD[k][0]);b?save(b[0],{...b[1],kd:k}):save(newId(),{k:'b',c:Date.now(),name:KD[k][0],cover:KD[k][1],kd:k})}}
 const tilt=()=>+(Math.random()*7-3.5).toFixed(1);
 /* беттің ішінде тек өзіміз білетін безендіру қалады */
 function scrub(root){
   const ok={B:1,STRONG:1,I:1,EM:1,SPAN:1,FONT:1,DIV:1,P:1,BR:1,TABLE:1,TBODY:1,TR:1,TD:1}, out=n=>{
     if(n.nodeType===3)return esc(n.data).replace(/\u200b/g,''); if(n.nodeType!==1)return''; const kids=[...n.childNodes].map(out).join('');
-    if(!ok[n.tagName])return /^(SCRIPT|STYLE)$/.test(n.tagName)?'':kids; if(n.tagName==='BR')return'<br>'; const t=n.tagName.toLowerCase(),s=n.style,st=[];
+    if(!ok[n.tagName])return /^(SCRIPT|STYLE)$/.test(n.tagName)?'':kids; if(n.tagName==='BR')return'<br>'; if(n.classList.contains('ch'))return CRE.test(n.dataset.c||'')?`<i class="ch" data-c="${n.dataset.c}"></i>`:''; const t=n.tagName.toLowerCase(),s=n.style,st=[];
     const c=s.color||(n.tagName==='FONT'&&n.getAttribute('color'))||''; if(/^(#[\da-f]{3,8}|rgba?\([\d., ]+\))$/i.test(c))st.push('color:'+c);
     if(/^rgba?\([\d., ]+\)$/.test(s.backgroundColor)&&!/, 0\)$/.test(s.backgroundColor))st.push('background-color:'+s.backgroundColor);
     const f=/caveat/i.test(s.fontFamily)?'Caveat':/onest/i.test(s.fontFamily)?'Onest':''; if(f)st.push('font-family:'+f);
@@ -100,14 +104,14 @@ function hush(){clearTimeout(toastT);$('toast').hidden=true;const f=late;late=nu
 $('toast').lastElementChild.onclick=()=>{late=null;const u=undo;hush();u?.()};
 
 /* ---- Экран күйі ---- */
-let mode='', cur=null, leaf=null, nt=null, br=null, car=null, pd=null, barMode='text'; /* pd: таб пернесі, nt: ашық стикер, br: кисть, car: қолдағы зат */
+let mode='', cur=null, leaf=null, nt=null, br=null, car=null, pd=null, /* cd: аккорд пернесі */ barMode='text'; /* pd: таб пернесі, nt: ашық стикер, br: кисть, car: қолдағы зат */
 const open=i=>!$(i).hidden, focusEd=()=>{const a=document.activeElement;return a?.classList?.contains('ed')?a:null};
 function look(){
   const ed=focusEd(), a=document.activeElement, t=open('toast'), bar=!!(ed||br)&&!rec;
-  B.classList.toggle('nopen',!!(car||br||pd||a?.matches?.('textarea,.ed')||open('find')||open('over')||open('cp')||shelf.querySelector('.edit')));
+  B.classList.toggle('nopen',!!(car||br||pd||cd||a?.matches?.('textarea,.ed')||open('find')||open('over')||open('cp')||shelf.querySelector('.edit')));
   $('bar').hidden=!bar;pages.classList.toggle('typing',!$('bar').hidden); B.classList.toggle('barred',bar); if(bar)drawBar(); else barMode='text';
-  B.classList.toggle('padded',!!pd); $('pad').hidden=!pd; B.classList.toggle('inbook',!!mode);
-  $('foot').hidden=!!(t||br||car||pd||a?.matches?.('#sheet textarea,#sheet .ed')); $('more').hidden=!(mode&&leaf&&+leaf.dataset.pg===lastPg(cur)); $('mk').hidden=!!D.get(leaf?.dataset.id)?.m;
+  B.classList.toggle('padded',!!(pd||cd)); B.classList.toggle('chords',!!cd); $('chp').hidden=!cd; $('pad').hidden=!pd; B.classList.toggle('inbook',!!mode);
+  $('foot').hidden=!!(t||br||car||pd||cd||a?.matches?.('#sheet textarea,#sheet .ed')); $('more').hidden=!(mode&&leaf&&+leaf.dataset.pg===lastPg(cur)); $('mk').hidden=!!D.get(leaf?.dataset.id)?.m;
   $('zones').hidden=!car; B.classList.toggle('carrying',!!car); $('zoff').hidden=!(car?.st&&mode); $('nbin').hidden=!!(ed||br);
 }
 document.addEventListener('focusin',look); document.addEventListener('focusout',()=>setTimeout(look,30));
@@ -127,7 +131,7 @@ function drawShelf(){
   if(shelf.querySelector('.edit'))return; shelf.innerHTML='';
   for(const[id,v]of[...books(),['new']]){
     const s=mk('div','slot'+(id==='new'?' new':'')); s.dataset.id=id; const o=id==='new'?newObj():bookObj(v.cover,v.name,id); o.setAttribute('role','button'); o.tabIndex=0; o.setAttribute('aria-label',id==='new'?'Жаңа дәптер':(v.name||'Атсыз')+' дәптерін ашу'); s.append(o);
-    if(id!=='new'){const t=mk('div','tools');t.innerHTML=`<button class="ic bin" aria-label="Дәптерді өшіру">${BIN}</button>`+COV.map((c,i)=>`<i data-i="${i}" class="${i===v.cover?'on':''}"><svg viewBox="0 0 24 24"><path d="${sq(0,0,24,24,12)}" fill="${c.c}"/></svg></i>`).join('')+'<button class="ic ok" aria-label="Болды"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></button>';s.append(t)}
+    if(id!=='new'){const t=mk('div','tools');t.innerHTML=(v.kd?'':`<button class="ic bin" aria-label="Дәптерді өшіру">${BIN}</button>`)+COV.map((c,i)=>`<i data-i="${i}" class="${i===v.cover?'on':''}"><svg viewBox="0 0 24 24"><path d="${sq(0,0,24,24,12)}" fill="${c.c}"/></svg></i>`).join('')+'<button class="ic ok" aria-label="Болды"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></button>';s.append(t)}
     shelf.append(s);
   }
   drawTray();
@@ -160,9 +164,10 @@ $('home').addEventListener('click',e=>{
   if(!s||!e.target.closest('.obj'))return;
   enter(s.dataset.id);
 });
-function enter(id){if(id==='new'){const n=newId();save(n,{k:'b',c:Date.now(),name:'',cover:books().length%6});drawShelf();const s=slotOf(n);edit(s);s.scrollIntoView({block:'nearest'});s.querySelector('.name').focus({preventScroll:true})}else openBook(id)}
+function enter(id){if(id==='new'){const n=newId();save(n,{k:'b',c:Date.now(),name:'',cover:books().length%COV.length});drawShelf();const s=slotOf(n);edit(s);s.scrollIntoView({block:'nearest'});s.querySelector('.name').focus({preventScroll:true})}else openBook(id)}
 const ofBook=id=>{const ps=inBook(id);return[...ps,...ps.flatMap(([i])=>stuck(i))]};
 async function killBook(s){
+  if(kindOf(s.dataset.id))return;
   const id=s.dataset.id,b=D.get(id),es=ofBook(id); unedit();
   await play(s,[{transform:'none',opacity:1},{transform:'translateY(60px) scale(.7) rotate(-6deg)',opacity:0}],{duration:260,easing:'ease-in'});
   save(id,null); es.forEach(([k])=>save(k,null)); drawShelf();
@@ -231,22 +236,22 @@ function voiceEl(v){
   e.innerHTML=`<textarea class="vn" rows="1" maxlength="80" placeholder="Атын жаз" aria-label="Дауыстың аты" autocomplete="off" spellcheck="false" enterkeyhint="done"></textarea><div><button class="pl" aria-label="Тыңдау"><svg viewBox="0 0 24 24"><path d="${I.play}"/></svg></button>${wave(v.bars)}<span class="ln">${mmss(v.sec)}</span><button class="ic bin" aria-label="Дауысты өшіру">${BIN}</button></div>`;
   e.firstChild.value=v.name||''; return e;
 }
-function edEl(p,hint){const a=mk('div','ed');a.contentEditable='true';a.spellcheck=false;a.setAttribute('autocorrect','off');a.setAttribute('role','textbox');a.setAttribute('aria-multiline','true');a.setAttribute('aria-label','Жазба');a.dataset.p=hint;a.innerHTML=htm(p);dress(a);bare(a);return a}
-const bare=a=>a.classList.toggle('e',!a.textContent.trim()&&!a.querySelector('table')&&a.querySelectorAll('br,div').length<2);
+function edEl(p,hint){const a=mk('div','ed');a.contentEditable='true';a.spellcheck=false;a.setAttribute('autocorrect','off');a.setAttribute('role','textbox');a.setAttribute('aria-multiline','true');a.setAttribute('aria-label','Жазба');a.dataset.p=hint;a.innerHTML=kindOf(cur)==='tab'&&!nt&&!p?.h&&!p?.t?'<div><br></div>'+tabEl().outerHTML+'<div><br></div>':htm(p);dress(a);bare(a);return a}
+const bare=a=>a.classList.toggle('e',!a.textContent.trim()&&!a.querySelector('table,.ch')&&a.querySelectorAll('br,div').length<2);
 const NS='http://www.w3.org/2000/svg';
 const line=(p,W)=>{let d=`M${p[0]*W} ${p[1]*W}`;if(p.length<4)return d+'h.1';for(let i=2;i<p.length-2;i+=2)d+=`Q${p[i]*W} ${p[i+1]*W} ${(p[i]+p[i+2])/2*W} ${(p[i+1]+p[i+3])/2*W}`;return d+`L${p.at(-2)*W} ${p.at(-1)*W}`};
 function strokes(svg,d,W){svg.innerHTML='';for(const s of d||[]){const e=document.createElementNS(NS,'path');e.setAttribute('d',line(s.p,W));e.setAttribute('stroke',INKS[s.c]||INKS[0]);e.setAttribute('stroke-width',(s.w*W).toFixed(2));svg.append(e)}}
 const drawEl=()=>{const g=document.createElementNS(NS,'svg');g.setAttribute('class','draw');g.setAttribute('aria-hidden','true');return g};
 function leafEl(id,p,pg){
   const l=mk('div','leaf'), W=$('sheet').clientWidth||innerWidth; if(id)l.dataset.id=id; l.dataset.pg=pg;
-  l.innerHTML='<div class="hd"><button class="no" aria-label="Барлық беттер"></button></div><div class="scr"><div class="body"></div></div>';
+  l.innerHTML='<div class="hd">'+(kindOf(cur)==='standup'?`<button class="sk" aria-label="Түрі">${SK[p?.sk||0]}</button>`:'')+'<button class="no" aria-label="Барлық беттер"></button></div><div class="scr"><div class="body"></div></div>';
   l.querySelector('.no').textContent=pg;
   const b=l.querySelector('.body'); for(const v of p?.v||[])b.append(voiceEl(v)); b.append(edEl(p,has({...p,e:0})?'':'Жаза бер…')); const g=drawEl();strokes(g,p?.d,W);b.append(g);
   for(const[i,s]of stuck(id)){const e=stEl(i,s);e.style.left=s.x*W+'px';e.style.top=s.y*W+'px';b.append(e)} return l;
 }
 const pageOf=n=>{const e=inBook(cur).find(([,p])=>p.pg===n);return leafEl(e?.[0],e?.[1],n)};
 const flap=mk('div','flap'), sh1=mk('div','shade'), sh2=mk('div','shade');
-function lay(l,top){pages.classList.remove('turning');pages.innerHTML='';leaf=l;pages.append(l,sh1,sh2,flap);if(top)l.querySelector('.scr').scrollTop=top;drawMarks();look()}
+function lay(l,top){pages.classList.remove('turning');pages.innerHTML='';leaf=l;pages.append(l,sh1,sh2,flap);fitCh(l);if(top)l.querySelector('.scr').scrollTop=top;drawMarks();look()}
 
 /* ---- Бетті аудару: қағаз саусаққа ілесіп бүктеледі ---- */
 const cutBy=(poly,m,n,keep)=>{const o=[],f=p=>((p[0]-m[0])*n[0]+(p[1]-m[1])*n[1])*keep;poly.forEach((p,i)=>{const q=poly[(i+1)%poly.length],a=f(p),b=f(q);if(a<=0)o.push(p);if(a*b<0){const t=a/(a-b);o.push([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t])}});return o};
@@ -268,7 +273,7 @@ let turn=null;
 function begin(dir,y,to){
   if(turn||!mode||br)return null; const n=+leaf.dataset.pg, H=pages.clientHeight, W=pages.clientWidth;
   if(dir>0?n>lastPg(cur):n<=1)return null;
-  closePad(); commit(); document.activeElement?.blur(); hushAudio(); const other=pageOf(to||n+dir), low=(y??H)>H/2;
+  closePad(); closeCh(); commit(); document.activeElement?.blur(); hushAudio(); const other=pageOf(to||n+dir), low=(y??H)>H/2;
   turn={dir,other,top:dir>0?leaf:other,cy:low?H:0,x:dir>0?W:-W,y:low?H:0};
   dir>0?pages.prepend(other):pages.insertBefore(other,leaf.nextSibling); pages.insertBefore(sh1,turn.top); pages.append(sh2,flap);
   pages.classList.add('turning'); fold(turn); return turn;
@@ -324,7 +329,7 @@ function born(l){const id=newId();save(id,{c:Date.now(),nb:cur,pg:+l.dataset.pg,
 function bornNote(){const id=newId();save(id,{k:'s',c:Date.now(),col:nt.col,r:nt.r,t:'',h:'',v:[]});nt.id=id;return id}
 const own=el=>{const l=el.closest('.leaf');return l?l.dataset.id:nt?.id}, make=el=>{const l=el.closest('.leaf');return l?l.dataset.id||born(l):nt.id||bornNote()};
 let wet,wetT;
-function commit(){clearTimeout(wetT);const a=wet;wet=null;if(!a||!a.isConnected)return;const t=a.innerText.replace(/\u200b/g,'').split('\n').filter(x=>!/\t/.test(x)||/[^\s\dhpbx\/]/.test(x)).join('\n').replace(/\t+/g,' ').replace(/\n{3,}/g,'\n\n').trim(),h=scrub(a);if(!own(a)&&!t&&!/<table/.test(h))return;const id=make(a);save(id,{...D.get(id),h,t})}
+function commit(){clearTimeout(wetT);const a=wet;wet=null;if(!a||!a.isConnected)return;const t=a.innerText.replace(/\u200b/g,'').split('\n').filter(x=>!/\t/.test(x)||/[^\s\dhpbx\/]/.test(x)).join('\n').replace(/\t+/g,' ').replace(/\n{3,}/g,'\n\n').trim(),h=scrub(a);if(!own(a)&&!t&&!/<table|class="ch"/.test(h))return;const id=make(a);save(id,{...D.get(id),h,t})}
 const soak=a=>{wet=a;clearTimeout(wetT);wetT=setTimeout(commit,160)};
 const oneLine=a=>{if(/\n/.test(a.value))a.value=a.value.replace(/\n/g,' ')};
 document.addEventListener('input',e=>{
@@ -347,9 +352,12 @@ const FN=['жай','қолжазба','италик'], CN=['қара','күре�
 function drawBar(){
   const cell=br?null:inCell(), w=br?{}:seen(), dot=i=>`<u style="background:${INKS[i]}"></u>`; let h;
   if(br)h=btn('er',ic(P.er),'Өшіргіш',br.er)+btn('color',dot(br.c),'Түс: '+CN[br.c],!br.er);
-  else if(barMode==='ins'&&!cell)h=btn('back',ic(P.x),'Артқа')+btn('table','Кесте','Кесте қосу')+btn('tab','Таб','Таб қосу');
-  else h=(cell?'':btn('ind',ic(P.ind),'Отступ',indent()))+btn('b',ic(P.b),'Қалың',q('bold'))+btn('m',ic(P.m),'Маркер',w.hl)+(cell?'':btn('brush',ic(P.br),'Кисть'))+btn('font',`<span class="f${w.f}">Аа</span>`,'Қаріп: '+FN[w.f])+btn('color',dot(w.c),'Түс: '+CN[w.c])
-    +(cell?btn('rp',ic(P.rp),'Жол қосу')+btn('cp',ic(P.cp),'Баған қосу')+btn('rm',ic(P.rm),'Жолды алу')+btn('cm',ic(P.cm),'Бағанды алу')+btn('tdel',BIN,'Кестені өшіру'):nt?'':btn('ins',ic(P.t),'Кесте не таб'));
+  else if(barMode==='ins'&&!cell)h=btn('back',ic(P.x),'Артқа')+btn('table','Кесте','Кесте қосу')+btn('tab','Таб','Таб қосу')+btn('chord','Аккорд','Аккорд қою');
+  else{
+    const all={ind:()=>btn('ind',ic(P.ind),'Отступ',indent()),b:()=>btn('b',ic(P.b),'Қалың',q('bold')),m:()=>btn('m',ic(P.m),'Маркер',w.hl),brush:()=>btn('brush',ic(P.br),'Кисть'),font:()=>btn('font',`<span class="f${w.f}">Аа</span>`,'Қаріп: '+FN[w.f]),color:()=>btn('color',dot(w.c),'Түс: '+CN[w.c]),table:()=>btn('table',ic(P.t),'Кесте қосу'),tab:()=>btn('tab','Таб','Таб қосу'),chord:()=>btn('chord','Am','Аккорд қою'),ins:()=>btn('ins',ic(P.t),'Кесте, таб не аккорд')};
+    const L=(nt?'ind b m brush font color':KD[kindOf(cur)]?.[2]||'ind b m brush font color ins').split(' ');
+    h=L.filter(x=>!cell||/^(b|m|font|color)$/.test(x)).map(x=>all[x]()).join('')+(cell?btn('rp',ic(P.rp),'Жол қосу')+btn('cp',ic(P.cp),'Баған қосу')+btn('rm',ic(P.rm),'Жолды алу')+btn('cm',ic(P.cm),'Бағанды алу')+btn('tdel',BIN,'Кестені өшіру'):'');
+  }
   h+=btn('undo',ic(P.u),'Қайтару')+btn('ok',ic(P.ok),'Болды'); $('bar').classList.toggle('tight',!!cell); if(h!==barKey){barKey=h;$('bar').innerHTML=h}
 }
 function see(){
@@ -366,7 +374,8 @@ const fmt=(c,v)=>{document.execCommand('styleWithCSS',false,true);document.execC
 function tool(a){
   if(br){if(a==='ok')brush(false);else if(a==='er'){br.er=!br.er;look()}else if(a==='undo'){const d=br.h.pop();if(d)putInk(d)}else{if(br.er)br.er=false;else br.c=(br.c+1)%3;look()}return}
   if(a==='ok'){commit();if(nt)closeNote();else document.activeElement?.blur();return}
-  const ed=focusEd(); if(a==='brush')return brush(true); if(!ed)return; jot(true); const w=seen();
+  const ed=focusEd(); if(a==='brush')return brush(true); if(!ed)return;
+  if(a==='chord'){const g=getSelection().rangeCount&&getSelection().getRangeAt(0),c=g&&(g.getClientRects()[0]||g.startContainer.getBoundingClientRect?.());barMode='text';openCh(null);const x=c&&spotCh(c.left+1,c.top+c.height/2);if(x){fitCh(ed);pickCh(x)}return} jot(true); const w=seen();
   if(a==='b')fmt('bold'); else if(a==='m'){if(w.hl&&getSelection().isCollapsed)unmark(ed);else fmt('hiliteColor',w.hl?'transparent':MARK)}
   else if(a==='ins')barMode='ins'; else if(a==='back')barMode='text'; else if(a==='undo')undoEd();
   else if(a==='font'){const n=(w.f+1)%3;fmt('fontName',n===1?'Caveat':'Onest');if(q('italic')!==(n===2))fmt('italic')}
@@ -404,14 +413,14 @@ function grid(a,ed){
 /* ---- Таб: 6 сызық. Сызықты түртсең, сан пернесі шығады ---- */
 const COL=16;
 function tabEl(){const t=mk('table','tab');t.innerHTML='<tbody>'+('<tr>'+'<td><br></td>'.repeat(COL)+'</tr>').repeat(6)+'</tbody>';return dress(t)}
-function dress(el){for(const t of el.matches('table')?[el]:el.querySelectorAll('table.tab'))for(const r of t.rows)if(r.cells.length===COL)for(const c of r.cells){c.contentEditable='false';if(c.textContent.trim().length>1)c.className='two'}return el}
+function dress(el){for(const t of el.matches('table')?[el]:el.querySelectorAll('table.tab'))for(const r of t.rows)if(r.cells.length===COL)for(const c of r.cells){c.contentEditable='false';if(c.textContent.trim().length>1)c.className='two'}el.querySelectorAll('.ch').forEach(c=>c.contentEditable='false');return el}
 const strung=e=>{const c=e.target.closest?.('#pages .tab td');return c&&c.parentNode.cells.length===COL?c:null};
 pages.addEventListener('mousedown',e=>{if(strung(e))e.preventDefault()});
 pages.addEventListener('click',e=>{const c=strung(e);if(c&&!br&&!turn)openPad(c)});
 const pad=$('pad'), key=(k,l,x,c='')=>`<button data-k="${k}" class="${c}" aria-label="${l}">${x}</button>`;
 pad.innerHTML='<div class="top">'+key('del','Табты өшіру',BIN,'bin')+key('next','Оңға',ic('M5 12h14M13.500 6.500 19 12l-5.500 5.500'))+'<span>'+key('undo','Қайтару',ic(P.u))+key('ok','Болды',ic(P.ok))+'</span></div><div class="keys">'
   +'123'.replace(/./g,d=>key(d,d,d))+key('back','Өшіру',ic('M9 6h11v12H9l-5-6zM12.500 10l4 4M16.500 10l-4 4'),'ar')+'456'.replace(/./g,d=>key(d,d,d))+key('enter','Жол тастау',ic('M19 6v5.500a2 2 0 0 1-2 2H5M9 9.500l-4 4 4 4'),'ar tall')+'789'.replace(/./g,d=>key(d,d,d))+key('0','0','0','wide')+'</div>';
-function openPad(c){if(pd)pd.c.classList.remove('cur');else{document.activeElement?.blur();pd={h:[]}}pd.c=c;pd.fresh=true;c.classList.add('cur');look();c.scrollIntoView({block:'nearest'});const t=c.closest('table').getBoundingClientRect(),b=leaf.querySelector('.scr');if(t.bottom>b.getBoundingClientRect().bottom)b.scrollTop+=t.bottom-b.getBoundingClientRect().bottom+8}
+function openPad(c){closeCh();if(pd)pd.c.classList.remove('cur');else{document.activeElement?.blur();pd={h:[]}}pd.c=c;pd.fresh=true;c.classList.add('cur');look();c.scrollIntoView({block:'nearest'});const t=c.closest('table').getBoundingClientRect(),b=leaf.querySelector('.scr');if(t.bottom>b.getBoundingClientRect().bottom)b.scrollTop+=t.bottom-b.getBoundingClientRect().bottom+8}
 addEventListener('resize',()=>setTimeout(()=>{if(pd)openPad(pd.c)},60));
 function closePad(){if(!pd)return;pd.c.classList.remove('cur');if(!pd.c.getAttribute('class'))pd.c.removeAttribute('class');pd=null;commit();flush();look()}
 const edOf=c=>c.closest('.ed'), put=(c,v)=>{c.innerHTML=v?esc(v):'<br>';c.classList.toggle('two',(v||'').length>1)};
@@ -433,6 +442,75 @@ pad.addEventListener('click',e=>{
   }
   else{const v=c.textContent.trim(),n=pd.fresh?k:v+k;if(n.length<3){pd.h.push({c,v});put(c,n);pd.fresh=false}}
   soak(ed);
+});
+
+/* ---- Аккорд: сөз буынының үстінде тұрады. <i class="ch" data-c="Am"> ---- */
+const NT=['C','C#','D','Eb','E','F','F#','G','G#','A','Bb','B'], CT={'':[0,4,7],m:[0,3,7],'7':[0,4,7,10],m7:[0,3,7,10],maj7:[0,4,7,11],sus2:[0,2,7],sus4:[0,5,7],dim:[0,3,6]}, TY=['','m','7','m7','maj7','sus2','sus4','dim'], CRE=/^([A-G][#b]?)(maj7|m7|m|7|sus2|sus4|dim)?$/, AK=['Гитара','Пианино','Домбыра'];
+const chord=s=>{const m=CRE.exec(s||'');if(!m)return null;const r=NT.indexOf({Db:'C#','D#':'Eb',Gb:'F#',Ab:'G#','A#':'Bb'}[m[1]]||m[1]);return r<0?null:{r,t:m[2]||''}};
+const OPEN={C:'x32010',D:'xx0232',E:'022100',G:'320003',A:'x02220',Am:'x02210',Em:'022000',Dm:'xx0231',C7:'x32310',D7:'xx0212',E7:'020100',G7:'320001',A7:'x02020',B7:'x21202',Cmaj7:'x32000',Dmaj7:'xx0222',Emaj7:'021100',Fmaj7:'xx3210',Gmaj7:'320002',Amaj7:'x02120',Am7:'x02010',Dm7:'xx0211',Em7:'020000',Dsus2:'xx0230',Dsus4:'xx0233',Asus2:'x02200',Asus4:'x02230',Esus4:'022200'};
+const SE={'':[0,2,2,1,0,0],m:[0,2,2,0,0,0],'7':[0,2,0,1,0,0],m7:[0,2,0,0,0,0],maj7:[0,2,1,1,0,null],sus4:[0,2,2,2,0,0]}, SA={'':[null,0,2,2,2,0],m:[null,0,2,2,1,0],'7':[null,0,2,0,2,0],m7:[null,0,2,0,1,0],maj7:[null,0,2,1,2,0],sus2:[null,0,2,2,0,0],sus4:[null,0,2,2,3,0],dim:[null,0,1,2,1,null]};
+function guitar({r,t}){const o=OPEN[NT[r]+t];if(o)return[...o].map(x=>x==='x'?null:+x);const e=(r+8)%12,a=(r+3)%12,E=SE[t],A=SA[t];return E&&(e<=a||!A)?E.map(x=>x===null?x:x+e):A.map(x=>x===null?x:x+a)}
+/* домбыра: ре-соль бұрауы. Екі ішекке аккордтың негізгі үні мен терциясы (sus-та сол дыбысы, dim, 7 де солай) түседі */
+function dombra({r,t}){const c=CT[t],key=(r+c[1])%12;let best=null;for(let a=0;a<=14;a++)for(let b=0;b<=14;b++){const x=(2+a)%12,y=(7+b)%12;if(!((x===r&&y===key)||(y===r&&x===key))||Math.abs(a-b)>4)continue;const s=Math.max(a,b)+Math.abs(a-b)*.6+(x===r?0:.5);if(!best||s<best.s)best={s,f:[a,b]}}return best.f}
+function frets(f,names){
+  const n=f.length,on=f.filter(x=>x>0),lo=Math.min(...on,99),hi=Math.max(0,...on),b=hi<=5?1:lo,gw=n>2?17:34,w=gw*(n-1),x0=n>2?30:56,y0=20,gh=19; let s='';
+  for(let i=0;i<n;i++)s+=`<path d="M${x0+i*gw} ${y0}v${gh*5}"/>`; for(let i=0;i<=5;i++)s+=`<path d="M${x0} ${y0+i*gh}h${w}" ${i===0&&b===1?'stroke-width="3"':''}/>`;
+  const bar=b>1&&n>2&&f.filter(x=>x===lo).length>1; if(bar){const k=f.map((x,i)=>x===lo?i:-1).filter(i=>i>=0);s+=`<rect class="d" x="${x0+k[0]*gw-6}" y="${y0+(lo-b+.5)*gh-6}" width="${(k.at(-1)-k[0])*gw+12}" height="12" rx="6"/>`}
+  f.forEach((x,i)=>{const X=x0+i*gw;s+=x===null?`<path d="M${X-3.500} 7l7 7m0-7l-7 7"/>`:x===0?`<circle cx="${X}" cy="10.500" r="3.800"/>`:`<circle class="d" cx="${X}" cy="${y0+(x-b+.5)*gh}" r="6.500"/>`}); if(b>1)s+=`<text x="${x0-11}" y="${y0+gh*.5+4}" text-anchor="end">${b}</text>`;
+  if(names)names.forEach((t,i)=>s+=`<text x="${x0+i*gw}" y="${y0+gh*5+15}" text-anchor="middle">${t}</text>`); return`<svg viewBox="0 0 145 ${names?134:122}">${s}</svg>`;
+}
+function piano({r,t}){
+  const on=new Set(CT[t].map(x=>x+r)),W=[0,2,4,5,7,9,11],w=10.300,wh=[],bl=[];let s='';for(let o=0;o<2;o++)W.forEach((k,i)=>{wh.push([k+o*12,(o*7+i)*w]);if([0,2,5,7,9].includes(k))bl.push([k+1+o*12,(o*7+i+1)*w-3.200])});
+  for(const[k,x]of wh)s+=`<rect class="wk" x="${x.toFixed(1)}" y="26" width="${w}" height="66" rx="2"/>${on.has(k)?`<circle class="d" cx="${(x+w/2).toFixed(1)}" cy="83" r="4"/>`:''}`; for(const[k,x]of bl)s+=`<rect class="bk" x="${x.toFixed(1)}" y="26" width="6.400" height="40" rx="1.500"/>${on.has(k)?`<circle class="o" cx="${(x+3.200).toFixed(1)}" cy="58" r="3"/>`:''}`;
+  return`<svg viewBox="0 0 145 122">${s}</svg>`;
+}
+const draw=c=>{const k=+pref('ak')||0;return k===1?piano(c):k===2?frets(dombra(c),['ре','соль']):frets(guitar(c))};
+/* соңындағы не қатар тұрған аккордтарға орын беріледі */
+function fitCh(ed){
+  const L=[...ed.querySelectorAll('.ch')]; for(const e of L){e.style.marginRight='';let n=e.nextSibling;while(n&&n.nodeType===3&&!n.data.replace(/\u200b/g,''))n=n.nextSibling;const end=!n||n.nodeName==='BR'||n.nodeName==='DIV'||n.nodeType===3&&!n.data.trim()&&!n.nextSibling;e.classList.toggle('w',end||!!n.classList?.contains('ch'))}
+  if(!ed.isConnected)return; for(let i=0;i<L.length-1;i++){const a=L[i],b=L[i+1];if(a.classList.contains('w'))continue;const p=a.getBoundingClientRect(),q=b.getBoundingClientRect(),need=(a.dataset.c||'Am').length*8+5;if(Math.abs(p.bottom-q.bottom)<4&&q.left-p.left<need)a.style.marginRight=(need-(q.left-p.left)).toFixed(0)+'px'}
+}
+let cd=null; const chp=$('chp');
+const edNow=()=>leaf.querySelector('.ed');
+function openCh(el){
+  closePad(); if(!cd){commit();document.activeElement?.blur();cd={h:[edNow().innerHTML],el:null}} pickCh(el); look();
+}
+function pickCh(el){const o=cd.el;if(o&&o!==el){o.classList.remove('cur');if(!o.dataset.c)dropCh(o)}cd.el=el||null;el?.classList.add('cur');drawCh();if(el){const s=leaf.querySelector('.scr').getBoundingClientRect(),r=el.getBoundingClientRect(),lim=innerHeight-chp.offsetHeight-16;if(r.bottom>lim)leaf.querySelector('.scr').scrollTop+=r.bottom-lim;else if(r.top<s.top+30)leaf.querySelector('.scr').scrollTop-=s.top+30-r.top}}
+function dropCh(e){const p=e.parentNode;e.remove();p?.normalize();fitCh(edNow())}
+function closeCh(){if(!cd)return;pickCh(null);cd=null;soak(edNow());commit();flush();look()}
+const mark=()=>{const e=mk('i','ch');e.dataset.c='';e.contentEditable='false';return e};
+const VOW=/[аәеёиіоөуүұыэюяaeiou]/i, LET=/[\p{L}\p{M}'’-]/u;
+/* түрткен жердегі буынның басын табады */
+function spotCh(x,y){
+  const ed=edNow(),r=document.caretRangeFromPoint?.(x,y); if(!r||!ed.contains(r.startContainer)||r.startContainer.parentElement?.closest('table'))return null; let n=r.startContainer,o=r.startOffset;
+  if(n.nodeType===3){
+    const s=n.data,q=document.createRange(),box=i=>{q.setStart(n,i);q.setEnd(n,i+1);return q.getBoundingClientRect()}; if(!s.trim())o=s.length;
+    else{let i=Math.min(o,s.length-1);if(i>0&&o<=s.length&&box(i).left>x+1&&box(i-1).bottom>y-30)i--;
+      if(o>=s.length&&x>box(s.length-1).right+12)o=s.length;
+      else{while(i<s.length-1&&!LET.test(s[i]))i++;let a=i;while(a>0&&LET.test(s[a-1]))a--;let k=a;for(let j=a+1;j<=i;j++)if(VOW.test(s[j+1]||'')&&!VOW.test(s[j])&&VOW.test(s.slice(a,j)))k=j;o=k}}
+    if(o===0||!s.slice(0,o).replace(/\u200b/g,'')){const p=n.previousSibling;if(p?.classList?.contains('ch'))return p;const e=mark();n.before(e);return e}
+    if(o>=s.length){const e=mark(),z=n.nextSibling;if(z?.classList?.contains('ch')){let l=z;while(l.nextSibling?.classList?.contains('ch'))l=l.nextSibling;if(x<z.getBoundingClientRect().right+4)return z;l.after(e)}else n.after(e);return e}
+    const e=mark();n.splitText(o).before(e);return e;
+  }
+  let c=n.childNodes[o]||null,p=n; const C=[...n.childNodes].filter(z=>z.classList?.contains('ch')),near=C.find(z=>{const b=z.getBoundingClientRect();return x>b.left-2&&x<b.right+2&&y>b.top-4&&y<b.bottom+4}); if(near)return near;
+  if(c?.nodeType===1&&/^(DIV|TABLE)$/.test(c.nodeName)&&n===ed)return null; const e=mark(); if(c?.classList?.contains('ch')){let l=c;while(l.nextSibling?.classList?.contains('ch'))l=l.nextSibling;l.after(e)}else p.insertBefore(e,c); return e;
+}
+pages.addEventListener('mousedown',e=>{if(e.target.closest('.ed')&&(cd||e.target.closest('.ch')))e.preventDefault()});
+pages.addEventListener('click',e=>{if(br||turn||!mode)return;const c=e.target.closest('.ch');if(c)return openCh(c);if(!cd||!e.target.closest('.ed'))return;const s=spotCh(e.clientX,e.clientY);if(s){fitCh(edNow());pickCh(s)}});
+function drawCh(){
+  const s=cd?.el?.dataset.c||'',c=chord(s),k=+pref('ak')||0,r=c?NT[c.r]:'';
+  chp.innerHTML='<div class="top">'+key('cdel','Аккордты өшіру',BIN,'bin')+'<span class="tr">'+key('t-','Тонды түсіру',ic('M6 12h12'))+'<em>Тон</em>'+key('t+','Тонды көтеру',ic('M12 6v12M6 12h12'))+'</span>'+key('ak','Аспап: '+AK[k],AK[k],'ak')+key('undo','Қайтару',ic(P.u))+key('ok','Болды',ic(P.ok))+'</div><div class="rt">'+NT.map(n=>key('r'+n,n,n,n===r?'on':'')).join('')+'</div><div class="bt"><div class="dg">'+(c?draw(c):`<p>${cd?.el?'Аккордты таңда':'Сөзді түрт'}</p>`)+'</div><div class="ty">'+(c?TY.map(t=>key('y'+t,r+t,r+t,t===c.t?'on':'')).join(''):'')+'</div></div>';
+}
+for(const n of['mousedown','pointerdown'])chp.addEventListener(n,e=>e.preventDefault());
+const snap=()=>{const h=edNow().innerHTML;if(h!==cd.h.at(-1))cd.h.push(h)}, setCh=s=>{snap();cd.el.dataset.c=s;fitCh(edNow());soak(edNow());drawCh()};
+chp.addEventListener('click',e=>{
+  const k=e.target.closest('[data-k]')?.dataset.k; if(!k||!cd)return; if(k==='ok')return closeCh(); buzz(6); const ed=edNow(), c=chord(cd.el?.dataset.c);
+  if(k==='ak'){pref('ak',((+pref('ak')||0)+1)%3);drawCh()}
+  else if(k==='undo'){const now=ed.innerHTML;let h=cd.h.pop();while(h===now&&cd.h.length)h=cd.h.pop();if(h===undefined)h=now;cd.el=null;ed.innerHTML=h;ed.querySelectorAll('.ch').forEach(x=>{x.classList.remove('cur');if(!x.dataset.c)x.remove()});dress(ed);fitCh(ed);if(!cd.h.length)cd.h=[ed.innerHTML];soak(ed);drawCh()}
+  else if(k==='t+'||k==='t-'){snap();ed.querySelectorAll('.ch').forEach(x=>{const z=chord(x.dataset.c);if(z)x.dataset.c=NT[(z.r+(k==='t+'?1:11))%12]+z.t});fitCh(ed);soak(ed);drawCh()}
+  else if(!cd.el)return;
+  else if(k==='cdel'){snap();const x=cd.el;cd.el=null;dropCh(x);soak(ed);drawCh()}
+  else if(k[0]==='r')setCh(k.slice(1)+(c?.t||'')); else if(k[0]==='y')setCh(NT[c.r]+k.slice(1));
 });
 
 /* қайтару */
@@ -484,7 +562,7 @@ async function openBook(id,pg,quick){
 }
 function show(){const s=$('sheet');s.hidden=false;s.style.opacity='0';setTimeout(()=>s.style.opacity='',720);look()}
 async function closeSheet(){
-  if(!mode||turn)return; closePad(); if(br)brush(false); commit(); const id=cur; save(id,{...D.get(id),at:+leaf.dataset.pg}); document.activeElement?.blur(); hushAudio(); mode=''; cur=null; flush();
+  if(!mode||turn)return; closePad(); closeCh(); if(br)brush(false); commit(); const id=cur; save(id,{...D.get(id),at:+leaf.dataset.pg}); document.activeElement?.blur(); hushAudio(); mode=''; cur=null; flush();
   const find=open('find'); if(find)hits(); drawShelf(); look();
   if(find){const a=await play($('sheet'),[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(24px)'}],{duration:180});$('sheet').hidden=true;a?.cancel();look();return}
   const s=slotOf(id); s.scrollIntoView({block:'nearest'}); const r=s.querySelector('.obj').getBoundingClientRect(),f=s.querySelector('.flip');f.style.transition='none';s.classList.add('open');f.offsetWidth;f.style.transition='';
@@ -493,16 +571,16 @@ async function closeSheet(){
 
 /* ---- Беттер торы: түртсең ашылады, ұзақ басып сүйресең орны ауысады, қызыл белгіге апарсаң өшеді ---- */
 const gridEl=$('grid'); let heldG=false;
-function openOver(){if(!mode||open('over'))return;closePad();commit();document.activeElement?.blur();if(br)brush(false);hushAudio();$('over').hidden=false;drawGrid();look();gridEl.querySelector('.now')?.scrollIntoView({block:'center'})}
+function openOver(){if(!mode||open('over'))return;closePad();closeCh();commit();document.activeElement?.blur();if(br)brush(false);hushAudio();$('over').hidden=false;drawGrid();look();gridEl.querySelector('.now')?.scrollIntoView({block:'center'})}
 function drawGrid(){gridEl.innerHTML='';const L=inBook(cur),n=Math.max(lastPg(cur),1);for(let i=1;i<=n;i++){const e=L.find(([,p])=>p.pg===i),p=e?.[1],g=mk('div','pg'+(i===+leaf.dataset.pg?' now':''));g.dataset.n=i;if(e)g.dataset.id=e[0];g.setAttribute('role','button');g.setAttribute('aria-label',i+'-бет');
-  g.innerHTML=`<div>${p?.m?`<i style="background:${TAB[p.m.c%5]}"></i>`:''}${p?.ttl?`<b>${esc(p.ttl)}</b>`:''}${p?.v?.length?ic(I.play):''}<p>${esc((p?.t||'').slice(0,260))}</p></div><span>${i}</span>`;
+  g.innerHTML=`<div>${p?.m?`<i style="background:${TAB[p.m.c%5]}"></i>`:''}${kindOf(cur)==='standup'?`<b>${SK[p?.sk||0]}</b>`:''}${p?.v?.length?ic(I.play):''}<p>${esc((p?.t||'').slice(0,260))}</p></div><span>${i}</span>`;
   if(p?.d?.length||e&&stuck(e[0]).length){const b=g.firstChild,s=document.createElementNS(NS,'svg');s.setAttribute('viewBox',`0 0 ${innerWidth} ${innerWidth*4/3}`);s.style.cssText='position:absolute;inset:0;width:100%;height:100%;fill:none';strokes(s,p.d,innerWidth);for(const[,k]of stuck(e[0])){const r=document.createElementNS(NS,'rect');for(const[a,v]of Object.entries({x:k.x*innerWidth,y:k.y*innerWidth,width:innerWidth*.38,height:innerWidth*.38,rx:16,fill:PAP[k.col%5]}))r.setAttribute(a,v);s.append(r)}b.append(s)}
   gridEl.append(g)}
   const a=mk('div','pg add');a.setAttribute('role','button');a.setAttribute('aria-label','Бет қосу');a.innerHTML=`<div>${ic('M12 5v14M5 12h14')}</div><span>&nbsp;</span>`;gridEl.append(a)}
 const cells=()=>[...gridEl.querySelectorAll('.pg:not(.add)')];
 gridEl.addEventListener('click',e=>{const g=e.target.closest('.pg');if(!g)return;if(g.matches('.add')){const n=Math.max(lastPg(cur),1)+1;save(newId(),{c:Date.now(),nb:cur,pg:n,t:'',h:'',v:[],e:1});lay(pageOf(n))}else lay(pageOf(+g.dataset.n));closeOver()});
 const closeOver=()=>{$('over').hidden=true;look()};
-pages.addEventListener('click',e=>{if(e.target.closest('.no')&&!br)openOver();const s=e.target.closest('.st');if(s&&!br)openNote(s.dataset.s,s)});
+pages.addEventListener('click',e=>{const k=e.target.closest('.sk');if(k&&!br){const id=leaf.dataset.id||born(leaf),p=D.get(id),n=((p.sk||0)+1)%SK.length;save(id,{...p,sk:n,e:1});k.textContent=SK[n];return}if(e.target.closest('.no')&&!br)openOver();const s=e.target.closest('.st');if(s&&!br)openNote(s.dataset.s,s)});
 function setOrder(list,nowId){list.forEach((id,i)=>{const p=D.get(id);if(p&&p.pg!==i+1)save(id,{...p,pg:i+1})});const n=list.indexOf(nowId)+1;lay(pageOf(n||Math.min(+leaf.dataset.pg,Math.max(1,lastPg(cur)))));drawGrid()}
 let gc,gcT; gridEl.addEventListener('contextmenu',e=>e.preventDefault());
 gridEl.addEventListener('pointerdown',e=>{const el=e.target.closest('.pg:not(.add)');if(!el||e.button||car)return;gc={x:e.clientX,y:e.clientY};clearTimeout(gcT);gcT=setTimeout(()=>{if(!gc)return;held2=true;const nowId=leaf.dataset.id||null,id=el.dataset.id||null;
@@ -516,7 +594,7 @@ gridEl.addEventListener('pointermove',e=>{if(gc&&!car&&Math.hypot(e.clientX-gc.x
 $('copy').onclick=()=>{$('cp').hidden=false;look()};
 $('cpOut').onclick=async()=>{
   const b=$('cpOut').lastElementChild,was=b.textContent; b.textContent='Дайындалып жатыр…'; flush(); const url64=x=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(x)});
-  try{const parts=['{"dapter":6,"k":',JSON.stringify([...D]),',"a":{'];let f=true;for(const[,p]of D)for(const v of p.v||[]){const x=await tx('a','readonly',s=>s.get(v.id));if(x){parts.push((f?'':',')+JSON.stringify(v.id)+':'+JSON.stringify(await url64(x)));f=false}}parts.push('}}');
+  try{const parts=['{"dapter":10,"k":',JSON.stringify([...D]),',"a":{'];let f=true;for(const[,p]of D)for(const v of p.v||[]){const x=await tx('a','readonly',s=>s.get(v.id));if(x){parts.push((f?'':',')+JSON.stringify(v.id)+':'+JSON.stringify(await url64(x)));f=false}}parts.push('}}');
     const a=mk('a');a.href=URL.createObjectURL(new Blob(parts,{type:'application/json'}));a.download='Dapter '+dayKey(Date.now())+'.json';B.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);say('Сақталды')}
   catch{say('Көшірме шықпады')} b.textContent=was;
 };
@@ -524,12 +602,14 @@ $('cpIn').onclick=()=>$('file').click();
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());await bring(j);say('Қайтарылды')}catch{say('Бұл Dapter көшірмесі емес')}};
 async function bring(j){
   if(!j?.dapter||!Array.isArray(j.k))throw 0; const str=x=>String(x??''),num=x=>+x||0; let added=0;
-  for(const[id,v]of j.k){if(typeof id!=='string'||!v||D.has(id)||id==='meta')continue;const vs=(Array.isArray(v.v)?v.v:[]).map(x=>({id:str(x.id),name:str(x.name),sec:num(x.sec),bars:(x.bars||[]).map(num)}));
-    if(v.k==='b')save(id,{k:'b',c:num(v.c),name:str(v.name),cover:num(v.cover)%6,at:num(v.at)||1});
-    else{const p={c:num(v.c),t:str(v.t),h:limed(scrubText(untab(str(htm(v))))),v:vs,...(Array.isArray(v.d)&&v.d.length?{d:v.d.map(s=>({c:num(s.c),w:num(s.w),p:(s.p||[]).map(num)}))}:{})};if(v.k==='s')save(id,{k:'s',...p,col:num(v.col),r:num(v.r),...(v.on?{on:str(v.on),x:num(v.x),y:num(v.y)}:{})});else if(v.nb)save(id,{...p,nb:str(v.nb),pg:num(v.pg)||1,...(v.m?{m:{t:str(v.m.t),c:num(v.m.c)}}:{}),...(v.e?{e:1}:{}),d:p.d||[]});if(v.ttl)save(id,tidy({...D.get(id),ttl:str(v.ttl)}))}added++}
+  const map={},off={};
+  for(const[id,v]of j.k){if(typeof id!=='string'||v?.k!=='b'||D.has(id))continue;const kd=KD[v.kd]?v.kd:KI.find(k=>KD[k][0]===str(v.name).trim()),mine=kd&&books().find(b=>b[1].kd===kd),b={k:'b',c:num(v.c),name:str(v.name),cover:num(v.cover)%COV.length,at:num(v.at)||1,...(kd?{kd}:{})};
+    if(mine&&inBook(mine[0]).length){map[id]=mine[0];off[id]=lastPg(mine[0])}else{if(mine)save(mine[0],null);save(id,b)}added++}
+  for(const[id,v]of j.k){if(typeof id!=='string'||!v||v.k==='b'||D.has(id)||id==='meta')continue;const vs=(Array.isArray(v.v)?v.v:[]).map(x=>({id:str(x.id),name:str(x.name),sec:num(x.sec),bars:(x.bars||[]).map(num)}));
+    {const p={c:num(v.c),t:str(v.t),h:limed(scrubText(untab(str(htm(v))))),v:vs,...(Array.isArray(v.d)&&v.d.length?{d:v.d.map(s=>({c:num(s.c),w:num(s.w),p:(s.p||[]).map(num)}))}:{})};if(v.k==='s')save(id,{k:'s',...p,col:num(v.col),r:num(v.r),...(v.on?{on:str(v.on),x:num(v.x),y:num(v.y)}:{})});else if(v.nb)save(id,{...p,nb:map[v.nb]||str(v.nb),pg:(num(v.pg)||1)+(off[v.nb]||0),...(SK[v.sk]?{sk:num(v.sk)}:{}),...(v.m?{m:{t:str(v.m.t),c:num(v.m.c)}}:{}),...(v.e?{e:1}:{}),d:p.d||[]});if(v.ttl)save(id,tidy({...D.get(id),ttl:str(v.ttl)}))}added++}
   for(const[id,u]of Object.entries(j.a||{}))if(/^data:audio\//.test(u)){const b=await(await fetch(u)).blob();await tx('a','readwrite',s=>{s.put(b,id)})}
   for(const[b]of books()){let n=0;for(const[id,p]of inBook(b)){n=Math.max(n+1,p.pg);if(p.pg!==n)save(id,{...p,pg:n})}}
-  for(const[id,s]of all(v=>v.k==='s'&&v.on&&!D.has(v.on))){const{on,...r}=s;save(id,r)} flush(); drawShelf(); return added;
+  for(const[id,s]of all(v=>v.k==='s'&&v.on&&!D.has(v.on))){const{on,...r}=s;save(id,r)} kinds(); flush(); drawShelf(); return added;
 }
 
 /* ---- Іздеу ---- */
@@ -539,7 +619,7 @@ function hits(){
   const r=all(v=>v.k!=='b'&&v.k!=='m'&&low([v.ttl||'',v.m?.t||'',v.t||'',...(v.v||[]).map(x=>x.name||'')].join('\n')).includes(q)).reverse();
   for(const[id,p]of r.slice(0,100)){
     const i=low(p.t||'').indexOf(q),b=mk('button','row'),t=mk('b'),s=mk('span'),pg=p.k?D.get(p.on):p;t.textContent=(i>=0?(i>24?'…':'')+p.t.slice(i>24?i-18:0):gist(p)||p.m?.t||'').replace(/\s+/g,' ').slice(0,160);
-    s.textContent=pg?(D.get(pg.nb)?.name||'Атсыз')+(pg.ttl?', '+pg.ttl:'')+', '+pg.pg:'Стикер'; b.append(t,s); b.onclick=()=>{document.activeElement?.blur();pg?openBook(pg.nb,pg.pg):openNote(id,b)};h.append(b);
+    s.textContent=pg?(D.get(pg.nb)?.name||'Атсыз')+(kindOf(pg.nb)==='standup'?', '+SK[pg.sk||0]:'')+', '+pg.pg:'Стикер'; b.append(t,s); b.onclick=()=>{document.activeElement?.blur();pg?openBook(pg.nb,pg.pg):openNote(id,b)};h.append(b);
   }
   if(!r.length){const p=mk('p','empty');p.textContent='«'+raw+'» табылмады';h.append(p)}
 }
@@ -548,7 +628,7 @@ $('q').addEventListener('input',()=>{oneLine($('q'));hits()});
 const closeFind=()=>{$('find').hidden=true;document.activeElement?.blur();drawShelf();look()};
 document.querySelectorAll('.x').forEach(b=>b.onclick=()=>back());
 function back(){
-  if(rec){stopRec(false);return true} if(pd){closePad();return true} if(br){brush(false);return true} if(nt){closeNote();return true} if(open('over')){closeOver();return true} if(open('cp')){$('cp').hidden=true;look();return true}
+  if(rec){stopRec(false);return true} if(pd){closePad();return true} if(cd){closeCh();return true} if(br){brush(false);return true} if(nt){closeNote();return true} if(open('over')){closeOver();return true} if(open('cp')){$('cp').hidden=true;look();return true}
   if(mode){closeSheet();return true} if(open('find')){closeFind();return true} if(shelf.querySelector('.edit')){unedit();return true} return false;
 }
 addEventListener('keydown',e=>{if(e.key==='Escape')back();else if(mode&&!nt&&!br&&!open('over')&&!document.activeElement?.matches?.('textarea,.ed')&&/^Arrow(Left|Right)$/.test(e.key))flipTo(e.key==='ArrowRight'?1:-1)});
@@ -621,14 +701,14 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(rec)sto
 addEventListener('pagehide',()=>{commit();flush()});
 
 /* ---- Жаңарту: ашқанда не қайта кіргенде жаңа нұсқа болса, өзі ауысады ---- */
-const VER='9';
+const VER='10';
 async function fresh(){if(mode||rec||nt||open('cp')||shelf.querySelector('.edit')||!$('find').hidden||!navigator.onLine)return;try{const v=(await(await fetch('v.txt',{cache:'no-store'})).text()).trim();if(v&&v!==VER&&!mode&&!rec&&pref('tried')!==v){pref('tried',v);flush();await wait(400);location.reload()}}catch{}}
 
 /* ---- Іске қосу ---- */
 (async()=>{
   try{
     db=await new Promise((ok,no)=>{const r=indexedDB.open('dapter',1);r.onupgradeneeded=()=>{r.result.createObjectStore('k');r.result.createObjectStore('a')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
-    const[ks,vs]=await Promise.all([tx('k','readonly',s=>s.getAllKeys()),tx('k','readonly',s=>s.getAll())]); ks.forEach((k,i)=>D.set(k,vs[i])); renew();
+    const[ks,vs]=await Promise.all([tx('k','readonly',s=>s.getAllKeys()),tx('k','readonly',s=>s.getAll())]); ks.forEach((k,i)=>D.set(k,vs[i])); renew(); kinds();
   }catch{say('Жады ашылмады. Қосымшаны қайта аш')}
   for(const[id,p]of all(v=>v.k==='s'))if(!has(p))save(id,null);
   drawShelf(); setTimeout(fresh,1500);
