@@ -6,7 +6,7 @@ const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const pref=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{}};
 const buzz=n=>{try{navigator.vibrate?.(n)}catch{}};
-const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const calm=false; /* қуат үнемдеу режимінде де беттер аударылып тұрады */
 
 /* ---- Суперэллипс: бұрыш r, дәрежесі 4 ---- */
 function sq(x,y,w,h,r,n=4,s=20){
@@ -21,7 +21,7 @@ function sq(x,y,w,h,r,n=4,s=20){
 /* ---- Мұқабалар: c мата, s түбі, t жазу түсі. PAP стикер, TAB бетбелгі түстері ---- */
 const COV=[{c:'#3b3b39',s:'#2b2b29',t:'#fff'},{c:'#5ba6c6',s:'#4690b0',t:'#0b2833'},{c:'#ea8fab',s:'#d4738f',t:'#3a0c1c'},{c:'#ecbe34',s:'#d3a31c',t:'#2e2203'},{c:'#b34a2a',s:'#963a1e',t:'#fff'},{c:'#46734a',s:'#365c3a',t:'#fff'},{c:'#cfc2ad',s:'#b9aa92',t:'#2e2618'}];
 const PAP=['#ffe384','#f8c0cd','#bbdfee','#cfe6ab','#fbcda3'], TAB=['#f4bb3a','#ee8da5','#69b1d2','#97bf5c','#f19a55'];
-const INKS=['#17161a','#8c1c1c','rgba(23, 22, 26, 0.45)'], MARK='rgba(200, 255, 0, 0.65)', LIME=/200,\s*255,\s*0\b/, limed=h=>(h||'').replace(/rgba?\(255,\s*208,\s*40[^)]*\)/g,MARK);
+const INKS=['#17161a','#8c1c1c','rgba(23, 22, 26, 0.45)'], MARKS=['rgba(200, 255, 0, 0.65)','rgba(255, 45, 160, 0.4)','rgba(255, 138, 0, 0.5)'], MARK=MARKS[0], limed=h=>(h||'').replace(/rgba?\(255,\s*208,\s*40[^)]*\)/g,MARK);
 const SH=sq(0,0,196,262,52);
 /* -1: дәптердің өз суреті */
 const PIC={diary:1,konspekt:1,tab:1,song:1,music:1,standup:1};
@@ -366,22 +366,31 @@ pages.addEventListener('focusout',e=>{commit();const l=e.target.closest('.leaf')
 
 /* ---- Құралдар ---- */
 const ic=d=>`<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`, btn=(a,x,l,on)=>`<button data-a="${a}" aria-label="${l}" class="${on?'on':''}${a==='tdel'?' bin':''}">${x}</button>`;
-const P={cen:'M4 5.500h16M7.500 10h9M4 14.500h16M7.500 19h9',ind:'M4 5.500h16M11 10h9M11 14.500h9M4 19h16M4 9.800l3 2.500-3 2.500',b:'M8 5h4.800a3.300 3.300 0 0 1 0 6.600H8zM8 11.600h5.600a3.450 3.450 0 0 1 0 6.900H8z',m:'M7 15.500 15.500 6l3.500 3.200L10.500 18.500H7zM4 21.500h16',br:'M4 17.500c3.500-9 6.500 3.500 9.500-3S17 7.500 20 8',t:'M4.500 5.500h15v13h-15zM4.500 12h15M12 5.500v13',u:'M8.500 6 5 9.500 8.500 13M5 9.500h9a5 5 0 0 1 0 10h-3',ok:'M5 12.500l4.500 4.500L19 7.500',er:'M9.500 19 4.700 14.200a1.500 1.500 0 0 1 0-2.100L12 4.800a1.500 1.500 0 0 1 2.100 0l5 5a1.500 1.500 0 0 1 0 2.100L12 19zM8.300 8.500l7.200 7.200M9.500 19H19',rp:'M4 5h16v6H4zM12 14v6M9 17h6',cp:'M5 4h6v16H5zM14 12h6M17 9v6',rm:'M4 5h16v6H4zM9 17h6',cm:'M5 4h6v16H5zM14 12h6',x:'M14.500 6l-6 6 6 6'};
+const P={cen:'M4 5.500h16M7.500 10h9M4 14.500h16M7.500 19h9',ind:'M4 5.500h16M11 10h9M11 14.500h9M4 19h16M4 9.800l3 2.500-3 2.500',b:'M8 5h4.800a3.300 3.300 0 0 1 0 6.600H8zM8 11.600h5.600a3.450 3.450 0 0 1 0 6.900H8z',m:'M7 15.500 15.500 6l3.500 3.200L10.500 18.500H7zM4 21.500h16',br:'M4 17.500c3.500-9 6.500 3.500 9.500-3S17 7.500 20 8',t:'M4.500 5.500h15v13h-15zM4.500 12h15M12 5.500v13',u:'M8.500 6 5 9.500 8.500 13M5 9.500h9a5 5 0 0 1 0 10h-3',re:'M15.500 6 19 9.500 15.500 13M19 9.500h-9a5 5 0 0 0 0 10h3',ok:'M5 12.500l4.500 4.500L19 7.500',er:'M9.500 19 4.700 14.200a1.500 1.500 0 0 1 0-2.100L12 4.800a1.500 1.500 0 0 1 2.100 0l5 5a1.500 1.500 0 0 1 0 2.100L12 19zM8.300 8.500l7.200 7.200M9.500 19H19',rp:'M4 5h16v6H4zM12 14v6M9 17h6',cp:'M5 4h6v16H5zM14 12h6M17 9v6',rm:'M4 5h16v6H4zM9 17h6',cm:'M5 4h6v16H5zM14 12h6',x:'M14.500 6l-6 6 6 6'};
 const inCell=()=>{const n=getSelection().anchorNode;return(n?.nodeType===1?n:n?.parentElement)?.closest?.('.ed td')||null};
-const q=c=>{try{return document.queryCommandState(c)}catch{return false}}, qv=c=>{try{return String(document.queryCommandValue(c))}catch{return''}};
+const rgb=c=>(c||'').replace(/[^\d.,]/g,''), css=c=>{const d=mk('i');d.style.color=c;return d.style.color}, INKK=INKS.map(c=>rgb(css(c))), MK=MARKS.map(rgb);
 let barKey='';
-const seen=()=>{const hand=/caveat/i.test(qv('fontName')),ital=q('italic'),c=qv('foreColor').replace(/\s/g,'');return{f:hand?1:ital?2:0,c:Math.max(0,INKS.findIndex(x=>{const d=mk('i');d.style.color=x;return d.style.color.replace(/\s/g,'')===c})),hl:LIME.test(qv('backColor'))}};
+/* курсор не белгіленген жердің қазіргі безендірілуі */
+function seen(){
+  const s=getSelection(); if(!s.rangeCount)return{f:0,c:0,m:-1,b:false}; const g=s.getRangeAt(0); let n=s.isCollapsed?s.anchorNode:g.startContainer;
+  if(!s.isCollapsed&&n.nodeType===3&&g.startOffset>=n.length){const w=document.createTreeWalker(g.commonAncestorContainer.nodeType===3?g.commonAncestorContainer.parentNode:g.commonAncestorContainer,4);w.currentNode=n;n=w.nextNode()||n}
+  if(!s.isCollapsed&&n.nodeType===1)n=n.childNodes[g.startOffset]||n; const e=n.nodeType===1?n:n.parentElement; if(!e)return{f:0,c:0,m:-1,b:false}; const cs=getComputedStyle(e); let m=-1;
+  for(let x=e;x&&!x.classList.contains('ed');x=x.parentElement){const i=MK.indexOf(rgb(x.style.backgroundColor));if(i>=0){m=i;break}}
+  return{f:/caveat/i.test(cs.fontFamily.split(',')[0])?1:cs.fontStyle==='italic'?2:0,c:Math.max(0,INKK.indexOf(rgb(cs.color))),m,b:+cs.fontWeight>500};
+}
 const FN=['жай','қолжазба','италик'], CN=['қара','күрең қызыл','сұр'];
+/* түймелер басылып жатқанда ауысып кетпесін: элементтің өзі қалады, іші ғана жаңарады */
+function fillBar(h){const t=mk('div');t.innerHTML=h;const B2=$('bar'),a=[...B2.children],b=[...t.children];if(a.length===b.length&&a.every((x,i)=>x.dataset.a===b[i].dataset.a))a.forEach((x,i)=>{x.className=b[i].className;x.setAttribute('aria-label',b[i].getAttribute('aria-label'));if(x.innerHTML!==b[i].innerHTML)x.innerHTML=b[i].innerHTML});else B2.replaceChildren(...b)}
 function drawBar(){
   const cell=br?null:inCell(), w=br?{}:seen(), dot=i=>`<u style="background:${INKS[i]}"></u>`; let h;
   if(br)h=btn('er',ic(P.er),'Өшіргіш',br.er)+btn('color',dot(br.c),'Түс: '+CN[br.c],!br.er);
   else if(barMode==='ins'&&!cell)h=btn('back',ic(P.x),'Артқа')+btn('table','Кесте','Кесте қосу')+btn('tab','Таб','Таб қосу')+btn('chord','Аккорд','Аккорд қою');
   else{
-    const all={ind:()=>btn('ind',ic(P.ind),'Отступ',indent()),cen:()=>btn('cen',ic(P.cen),'Ортадан жазу',para()?.style.textAlign==='center'),b:()=>btn('b',ic(P.b),'Қалың',q('bold')),m:()=>btn('m',ic(P.m),'Маркер',w.hl),brush:()=>btn('brush',ic(P.br),'Кисть'),font:()=>btn('font',`<span class="f${w.f}">Аа</span>`,'Қаріп: '+FN[w.f]),color:()=>btn('color',dot(w.c),'Түс: '+CN[w.c]),table:()=>btn('table',ic(P.t),'Кесте қосу'),tab:()=>btn('tab','Таб','Таб қосу'),chord:()=>btn('chord','Am','Аккорд қою'),ins:()=>btn('ins',ic(P.t),'Кесте, таб не аккорд')};
+    const all={ind:()=>btn('ind',ic(P.ind),'Отступ',indent()),cen:()=>btn('cen',ic(P.cen),'Ортадан жазу',para()?.style.textAlign==='center'),b:()=>btn('b',ic(P.b),'Қалың',w.b),m:()=>btn('m',ic(P.m).replace('<svg','<svg'+(w.m<0?'':` style="--mk:${MARKS[w.m].replace(/[\d.]+\)$/,'1)')}"`)),'Маркер: '+['жоқ','лайм','қызғылт','қызғылт сары'][w.m+1],w.m>=0),brush:()=>btn('brush',ic(P.br),'Кисть'),font:()=>btn('font',`<span class="f${w.f}">Аа</span>`,'Қаріп: '+FN[w.f]),color:()=>btn('color',dot(w.c),'Түс: '+CN[w.c]),table:()=>btn('table',ic(P.t),'Кесте қосу'),tab:()=>btn('tab','Таб','Таб қосу'),chord:()=>btn('chord','Am','Аккорд қою'),ins:()=>btn('ins',ic(P.t),'Кесте, таб не аккорд')};
     const L=(nt?'ind cen b m brush font color':KD[kindOf(cur)]?.[2]||'ind cen b m brush font color ins').split(' ');
     h=L.filter(x=>!cell||/^(b|m|font|color)$/.test(x)).map(x=>all[x]()).join('')+(cell?btn('rp',ic(P.rp),'Жол қосу')+btn('cp',ic(P.cp),'Баған қосу')+btn('rm',ic(P.rm),'Жолды алу')+btn('cm',ic(P.cm),'Бағанды алу')+btn('tdel',BIN,'Кестені өшіру'):'');
   }
-  h+=btn('undo',ic(P.u),'Қайтару')+btn('ok',ic(P.ok),'Болды'); $('bar').classList.toggle('tight',!!cell); if(h!==barKey){barKey=h;$('bar').innerHTML=h}
+  const can=br?br.r?.length:H.r?.length; h+=btn('undo',ic(P.u),'Артқа қайтару')+btn('redo',ic(P.re),'Алға қайтару').replace('class="','class="'+(can?'':'dim '))+btn('ok',ic(P.ok),'Болды'); $('bar').classList.toggle('tight',!!cell); if(h!==barKey){barKey=h;fillBar(h)}
 }
 function see(){
   const ed=focusEd(),s=getSelection();if(!ed||!s.rangeCount||car||turn)return;const g=s.getRangeAt(0),n=s.focusNode,x=n?.nodeType===1?n.childNodes[Math.min(s.focusOffset,n.childNodes.length-1)]||n:null;
@@ -395,15 +404,16 @@ for(const n of['mousedown','pointerdown'])$('bar').addEventListener(n,e=>e.preve
 $('bar').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)tool(b.dataset.a)});
 const fmt=(c,v)=>{document.execCommand('styleWithCSS',false,true);document.execCommand(c,false,v)};
 function tool(a){
-  if(br){if(a==='ok')brush(false);else if(a==='er'){br.er=!br.er;look()}else if(a==='undo'){const d=br.h.pop();if(d)putInk(d)}else{if(br.er)br.er=false;else br.c=(br.c+1)%3;look()}return}
+  if(br){if(a==='ok')brush(false);else if(a==='er'){br.er=!br.er;look()}else if(a==='undo'){const d=br.h.pop();if(d){(br.r||=[]).push(inkOf());putInk(d)}look()}else if(a==='redo'){const d=br.r?.pop();if(d){br.h.push(inkOf());putInk(d)}look()}else{if(br.er)br.er=false;else br.c=(br.c+1)%3;look()}return}
   if(a==='ok'){commit();if(nt)closeNote();else document.activeElement?.blur();return}
-  const ed=focusEd(); if(a==='brush')return brush(true); if(!ed)return;
+  const ed=focusEd(); if(a==='brush')return brush(true); if(!ed)return; endComp();
   if(a==='chord'){barMode='text';const g=getSelection().getRangeAt(0);let L=lineOf(g.startContainer);if(!L||L.nodeType!==1||L.nodeName!=='DIV'){fmt('formatBlock','div');L=lineOf(getSelection().anchorNode)}if(L?.nodeName!=='DIV'){L=LN();ed.append(L);caretIn(L)}
     let al=isAl(L)?L:L.previousElementSibling;if(!isAl(al)){al=AL();L.before(al)}const c=g.getClientRects()[0],x=c?c.left:alX(L);return openCh(al,(isAl(L)||!c?x:sylX(x+1,c.top+c.height/2,L))-alX(al))}
-  if(a==='b')fmt('bold'); else if(a==='m'){if(w.hl&&getSelection().isCollapsed)unmark(ed);else fmt('hiliteColor',w.hl?'transparent':MARK)}
-  else if(a==='ins')barMode='ins'; else if(a==='back')barMode='text'; else if(a==='undo')undoEd();
-  else if(a==='font'){const n=(w.f+1)%3;fmt('fontName',n===1?'Caveat':'Onest');if(q('italic')!==(n===2))fmt('italic')}
-  else if(a==='color')fmt('foreColor',INKS[(w.c+1)%3]);
+  if(a==='undo'){undoEd();return drawBar()} if(a==='redo'){redoEd();return drawBar()}
+  const w=seen(); jot(true);
+  if(a==='b')styl(ed,{b:!w.b}); else if(a==='m')styl(ed,{m:w.m>=2?-1:w.m+1});
+  else if(a==='ins')barMode='ins'; else if(a==='back')barMode='text';
+  else if(a==='font')styl(ed,{f:(w.f+1)%3}); else if(a==='color')styl(ed,{c:(w.c+1)%3});
   else if(a==='ind')push(ed); else if(a==='cen')centre(ed);
   else{grid(a,ed);barMode='text'}
   bare(ed); soak(ed); jot(true); drawBar();
@@ -419,11 +429,29 @@ function push(ed){
   const L=paras(ed);if(!L.length)return;
   const n=((parseInt((para()||L[0]).style.paddingLeft)||0)+24)%72; L.forEach(d=>{d.style.paddingLeft=n?n+'px':'';if(!d.getAttribute('style'))d.removeAttribute('style')});
 }
-/* маркерді өшіргенде курсор боялған жерден шығады, әйтпесе келесі әріп те боялып кетеді */
-function unmark(ed){
-  const s=getSelection(); let n=s.anchorNode, a=null; for(let x=n;x&&x!==ed;x=x.parentNode)if(x.nodeType===1&&LIME.test(x.style.backgroundColor))a=x; if(!a)return fmt('hiliteColor','transparent');
-  const cs=getComputedStyle(n.nodeType===1?n:n.parentNode), e=mk('span'); if(/caveat/i.test(cs.fontFamily.split(',')[0]))e.style.fontFamily='Caveat'; if(cs.fontStyle==='italic')e.style.fontStyle='italic'; if(+cs.fontWeight>500)e.style.fontWeight='bold'; if(cs.color!=='rgb(23, 22, 26)')e.style.color=cs.color; e.textContent='\u200b';
-  const r=document.createRange(); r.setStart(n,s.anchorOffset); r.setEndAfter(a); const rest=r.extractContents(); a.after(e); if(rest.textContent.replace(/\u200b/g,''))e.after(rest); if(!a.textContent)a.remove();
+/* безендіру: белгіленген мәтінге, сөздің ортасында тұрса сол сөзге, әйтпесе енді жазылатын әріптерге.
+   Телефон пернетақтасы браузердің «келесі әріп қалың» деген күйін ұмытып кетеді, сондықтан курсорға дайын орын жасаймыз */
+const dressUp=(e,w)=>{const t=e.style;t.fontFamily=w.f===1?'Caveat':'';t.fontStyle=w.f===2?'italic':'';t.fontWeight=w.b?'bold':'';t.color=w.c?INKS[w.c]:'';t.backgroundColor=w.m>=0?MARKS[w.m]:''};
+const WORD=/[\p{L}\p{N}]/u;
+function styl(ed,ch){
+  const s=getSelection(); if(!s.rangeCount)return; let word=-1;
+  if(s.isCollapsed){
+    const n=s.anchorNode,o=s.anchorOffset; if(n.nodeType===3&&WORD.test(n.data[o-1]||'')&&WORD.test(n.data[o]||'')){let a=o,z=o;while(a>0&&WORD.test(n.data[a-1]))a--;while(z<n.length&&WORD.test(n.data[z]))z++;word=o-a;s.setBaseAndExtent(n,a,n,z)}
+    else return stylNext(ed,ch);
+  }
+  if('b'in ch){if(!!seen().b!==ch.b)fmt('bold')} if('m'in ch){fmt('hiliteColor',ch.m<0?'rgb(1, 2, 3)':MARKS[ch.m]);if(ch.m<0)ed.querySelectorAll('[style*="rgb(1, 2, 3)"]').forEach(e=>{e.style.backgroundColor=''})} if('c'in ch)fmt('foreColor',INKS[ch.c]);
+  if('f'in ch){fmt('fontName',ch.f===1?'Caveat':'Onest');const it=(()=>{try{return document.queryCommandState('italic')}catch{return false}})();if(it!==(ch.f===2))fmt('italic')}
+  if(word>=0){const g=getSelection().getRangeAt(0),t=document.createTreeWalker(ed,4);let n=g.startContainer,o=g.startOffset;if(n.nodeType!==3){t.currentNode=n.childNodes[o]||n;n=t.currentNode.nodeType===3?t.currentNode:t.nextNode();o=0}else t.currentNode=n;while(n&&o+word>n.length){word-=n.length-o;o=0;n=t.nextNode()}if(n)getSelection().collapse(n,o+word)}
+}
+/* терілу үстіндегі сөзді бекітеді, әйтпесе келесі әріптер соның орнына жазылып кетеді */
+let composing=false; document.addEventListener('compositionstart',()=>composing=true); document.addEventListener('compositionend',()=>composing=false);
+function endComp(){if(!composing)return;composing=false;const s=getSelection(),n=s.anchorNode,o=s.anchorOffset;if(n?.nodeType!==3)return;const c=n.cloneNode();n.replaceWith(c);s.collapse(c,Math.min(o,c.length))}
+function stylNext(ed,ch){
+  const s=getSelection(),w={...seen(),...ch}; let n=s.anchorNode,o=s.anchorOffset; const inl=x=>x&&x.nodeType===1&&/^(SPAN|B|I|EM|STRONG|FONT)$/.test(x.nodeName);
+  const own=n.nodeType===3?n.parentNode:n; if(inl(own)&&!own.textContent.replace(/\u200b/g,'')){dressUp(own,w);if(!own.firstChild)own.textContent='\u200b';s.collapse(own.firstChild,own.firstChild.length);return}
+  let blk=n.nodeType===1&&!inl(n)?n:n.parentNode; while(inl(blk))blk=blk.parentNode; const e=mk('span'); e.textContent='\u200b'; dressUp(e,w);
+  if(n===blk){const ref=n.childNodes[o]||null;if(ref?.nodeName==='BR'&&n.childNodes.length===1)ref.replaceWith(e);else n.insertBefore(e,ref)}
+  else{let top=n;while(top.parentNode!==blk)top=top.parentNode;const r=document.createRange();r.setStart(n,o);r.setEndAfter(top);const rest=r.extractContents();top.after(e);if(rest.textContent.replace(/\u200b/g,''))e.after(rest);if(!top.textContent)top.remove()}
   s.collapse(e.firstChild,1);
 }
 /* кесте: қай торды түртсең, сол торға жазасың */
@@ -600,9 +628,11 @@ chp.addEventListener('click',e=>{
 /* қайтару */
 let H={}, jotT;
 const spotOf=ed=>{const s=getSelection();if(!s.rangeCount||!ed.contains(s.anchorNode))return null;const r=s.getRangeAt(0).cloneRange();r.selectNodeContents(ed);r.setEnd(s.anchorNode,s.anchorOffset);return r.toString().length};
-function jot(now){const ed=focusEd();if(!ed)return;if(H.ed!==ed)H={ed,s:[{h:H.ed===ed?'':ed.dataset.h0??ed.innerHTML,c:null}]};clearTimeout(jotT);const go=()=>{if(H.ed!==ed)return;const h=ed.innerHTML;if(h!==H.s.at(-1).h){H.s.push({h,c:spotOf(ed)});if(H.s.length>120)H.s.shift()}};now?go():jotT=setTimeout(go,450)}
+function jot(now){const ed=focusEd();if(!ed)return;if(H.ed!==ed)H={ed,s:[{h:H.ed===ed?'':ed.dataset.h0??ed.innerHTML,c:null}]};clearTimeout(jotT);const go=()=>{if(H.ed!==ed)return;const h=ed.innerHTML;if(h!==H.s.at(-1).h){if(H.r?.length){H.r=[];setTimeout(()=>focusEd()&&drawBar())}H.s.push({h,c:spotOf(ed)});if(H.s.length>120)H.s.shift()}};now?go():jotT=setTimeout(go,450)}
 document.addEventListener('focusin',e=>{if(e.target.classList?.contains('ed')&&H.ed!==e.target)H={ed:e.target,s:[{h:e.target.innerHTML,c:null}]}});
-function undoEd(){const ed=focusEd();if(!ed)return;jot(true);if(H.s.length<2)return;H.s.pop();const{h,c}=H.s.at(-1);ed.innerHTML=h;dress(ed);let n=c??ed.textContent.length,w=document.createTreeWalker(ed,4),t,last=null;while(t=w.nextNode()){last=t;if(n<=t.length)break;n-=t.length}if(last){const r=document.createRange();r.setStart(last,Math.min(n,last.length));const s=getSelection();s.removeAllRanges();s.addRange(r)}else caretIn(ed);bare(ed);soak(ed)}
+function wind(h,c){const ed=H.ed;ed.innerHTML=h;dress(ed);let n=c??ed.textContent.length,w=document.createTreeWalker(ed,4),t,last=null;while(t=w.nextNode()){last=t;if(n<=t.length)break;n-=t.length}if(last){const r=document.createRange();r.setStart(last,Math.min(n,last.length));const s=getSelection();s.removeAllRanges();s.addRange(r)}else caretIn(ed);bare(ed);soak(ed)}
+function undoEd(){if(!focusEd())return;jot(true);if(H.s.length<2)return;(H.r||=[]).push(H.s.pop());const{h,c}=H.s.at(-1);wind(h,c)}
+function redoEd(){if(!focusEd()||!H.r?.length)return;const x=H.r.pop();H.s.push(x);wind(x.h,x.c)}
 
 /* ---- Кисть: саусақпен сызу. Екі саусақ бетті жылжытады ---- */
 let pts=new Map(), str=null;
@@ -618,12 +648,12 @@ function inkDown(e){
   if(e.button)return; e.preventDefault(); const h=host(); try{h.el.setPointerCapture(e.pointerId)}catch{} pts.set(e.pointerId,e.clientY); if(pts.size>1){str?.el?.remove();str=null;return}
   str={p:spotIn(e),was:inkOf()}; if(br.er){str.er=true;rub(e)}else{str.w=nt?.0105:.0085;str.el=document.createElementNS(NS,'path');str.el.setAttribute('stroke',INKS[br.c]);str.el.setAttribute('stroke-width',str.w*h.W);str.el.setAttribute('d',line(str.p,h.W));inkRoot().querySelector('.draw').append(str.el)}
 }
-const rub=e=>{const[x,y]=spotIn(e),d=inkOf(),k=d.filter(s=>{for(let i=0;i<s.p.length;i+=2)if(Math.hypot(s.p[i]-x,s.p[i+1]-y)<.04)return false;return true});if(k.length<d.length){if(!str.done){br.h.push(str.was);str.done=true}putInk(k)}};
+const rub=e=>{const[x,y]=spotIn(e),d=inkOf(),k=d.filter(s=>{for(let i=0;i<s.p.length;i+=2)if(Math.hypot(s.p[i]-x,s.p[i+1]-y)<.04)return false;return true});if(k.length<d.length){if(!str.done){br.h.push(str.was);br.r=[];str.done=true}putInk(k)}};
 function inkMove(e){
   if(!pts.has(e.pointerId))return; if(pts.size>1){const s=host().scr;s.scrollTop-=(e.clientY-pts.get(e.pointerId))/2;pts.set(e.pointerId,e.clientY);return} pts.set(e.pointerId,e.clientY);
   if(!str)return; if(str.er)return rub(e); for(const c of e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e]){const[x,y]=spotIn(c),p=str.p;if(Math.hypot(x-p.at(-2),y-p.at(-1))>.004)p.push(x,y)} str.el.setAttribute('d',line(str.p,host().W));
 }
-function inkUp(e,no){if(!pts.delete(e.pointerId)||!str)return;const s=str;str=null;if(s.er)return;if(no){s.el.remove();return}br.h.push(s.was);putInk([...s.was,{c:br.c,w:s.w,p:s.p}])}
+function inkUp(e,no){if(!pts.delete(e.pointerId)||!str)return;const s=str;str=null;if(s.er)return;if(no){s.el.remove();return}br.h.push(s.was);br.r=[];putInk([...s.was,{c:br.c,w:s.w,p:s.p}])}
 big.addEventListener('pointerdown',e=>{if(br)inkDown(e)}); big.addEventListener('pointermove',e=>{if(br)inkMove(e)}); big.addEventListener('pointerup',e=>{if(br)inkUp(e)}); big.addEventListener('pointercancel',e=>{if(br)inkUp(e,true)});
 
 /* ---- Бетбелгі ---- */
@@ -679,11 +709,11 @@ $('copy').onclick=()=>{$('cp').hidden=false;look()};
 $('cpOut').onclick=async()=>{
   const b=$('cpOut').lastElementChild,was=b.textContent; b.textContent='Дайындалып жатыр…'; flush(); const url64=x=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(x)});
   try{const parts=['{"dapter":14,"k":',JSON.stringify([...D]),',"a":{'];let f=true;for(const[,p]of D)for(const v of p.v||[]){const x=await tx('a','readonly',s=>s.get(v.id));if(x){parts.push((f?'':',')+JSON.stringify(v.id)+':'+JSON.stringify(await url64(x)));f=false}}parts.push('}}');
-    const a=mk('a');a.href=URL.createObjectURL(new Blob(parts,{type:'application/json'}));a.download='Dapter '+dayKey(Date.now())+'.json';B.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);say('Сақталды')}
+    const a=mk('a');a.href=URL.createObjectURL(new Blob(parts,{type:'application/json'}));a.download='note '+dayKey(Date.now())+'.json';B.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);say('Сақталды')}
   catch{say('Көшірме шықпады')} b.textContent=was;
 };
 $('cpIn').onclick=()=>$('file').click();
-$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());await bring(j);say('Қайтарылды')}catch{say('Бұл Dapter көшірмесі емес')}};
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());await bring(j);say('Қайтарылды')}catch{say('Бұл note көшірмесі емес')}};
 async function bring(j){
   if(!j?.dapter||!Array.isArray(j.k))throw 0; const str=x=>String(x??''),num=x=>+x||0; let added=0;
   const map={},off={},old=num(j.dapter)<14;
@@ -794,7 +824,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(rec)sto
 addEventListener('pagehide',()=>{commit();flush()});
 
 /* ---- Жаңарту: ашқанда не қайта кіргенде жаңа нұсқа болса, өзі ауысады ---- */
-const VER='15';
+const VER='16';
 async function fresh(){if(mode||rec||nt||open('cp')||open('toc')||shelf.querySelector('.edit')||!$('find').hidden||!navigator.onLine)return;try{const v=(await(await fetch('v.txt',{cache:'no-store'})).text()).trim();if(v&&v!==VER&&!mode&&!rec&&pref('tried')!==v){pref('tried',v);flush();await wait(400);location.reload()}}catch{}}
 
 /* ---- Іске қосу ---- */

@@ -140,12 +140,13 @@ body:not(.inbook) #zones{justify-content:flex-end;padding-right:calc(var(--pad) 
 #zones span{width:64px;height:64px;display:grid;place-items:center;transition:transform .15s}#zones svg{width:28px;height:28px}#zones .hot{transform:scale(1.45)}
 
 /* құралдар: пернетақтаның дәл үстінде */
-#bar{position:fixed;left:0;right:0;bottom:0;height:calc(44px + var(--sb));background:var(--g);display:flex;align-items:center;justify-content:space-between;padding:0 max(14px,50% - 240px) var(--sb);z-index:11}
-#bar button{height:44px;min-width:31px;display:grid;place-items:center;color:#77767d;font-size:15px;line-height:1}
+#bar{position:fixed;left:0;right:0;bottom:0;height:calc(44px + var(--sb));background:var(--g);display:flex;align-items:center;justify-content:space-between;padding:0 max(9px,50% - 260px) var(--sb);z-index:11}
+#bar button *,#pad button *,#chp button *{pointer-events:none}#bar .dim{opacity:.28}#bar svg[style]{color:var(--ink)}#bar svg[style] path{stroke:var(--ink)}#bar svg[style]{border-bottom:3px solid var(--mk)}
+#bar button{height:44px;min-width:29px;display:grid;place-items:center;color:#77767d;font-size:15px;line-height:1}
 #bar .f1{font-family:Caveat}#bar .f2{font-style:italic}#bar [data-a=ok],#pad [data-k=ok]{color:var(--ink)}#bar [data-a=ok] svg,#pad [data-k=ok] svg{stroke-width:1.9}
 #bar svg{width:20px;height:20px;stroke-width:1.4}#bar .on{color:var(--ink)}#bar .on svg{stroke-width:2.1}
 #bar u{width:17px;height:17px;border-radius:7px;corner-shape:squircle;display:block}
-#bar.tight{padding:0 6px var(--sb)}#bar.tight button{min-width:30px}#bar.tight svg{width:18px;height:18px}
+#bar.tight{padding:0 6px var(--sb)}#bar.tight button{min-width:27px}#bar.tight svg{width:18px;height:18px}
 #bar .bin{color:var(--red)}
 #pad{position:fixed;left:0;right:0;bottom:0;background:var(--g);padding:0 max(10px,50% - 240px) calc(8px + var(--sb));z-index:11;animation:in .15s}
 #pad .top{display:grid;grid-template-columns:1fr 44px 1fr;height:44px}#pad .top span{display:flex;justify-content:flex-end;gap:6px}#pad .top span:first-child{justify-content:flex-start}#pad .top button{width:44px;height:44px;display:grid;place-items:center;color:#77767d}#pad .top .bin{color:var(--red)}#pad .top [data-k=ok],#pad .top [data-k=next]{color:var(--ink)}
@@ -190,7 +191,7 @@ body:not(.inbook) #zones{justify-content:flex-end;padding-right:calc(var(--pad) 
 #trash,#shutlock{display:none}.lock #trash{display:grid}.lock #shutlock{display:block}.lock #left,.lock #uplock{display:none}
 #shutlock{position:absolute;left:calc(50% - 12px);top:22%;width:24px;animation:pop .4s cubic-bezier(.2,1.4,.4,1)}@keyframes pop{from{transform:translateY(40px)}}
 #uplock{position:absolute;right:calc(var(--pad) + 6px);bottom:calc(124px + var(--sb));display:grid;gap:22px;width:24px}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
 
 /* птичка: сызығының өзі лайм-неон */
 #bar [data-a=ok] svg,#bar.tight [data-a=ok] svg,#pad .top [data-k=ok] svg,#chp .top [data-k=ok] svg,.tools .ok svg{width:27px;height:27px;color:#b4f500;stroke-width:3.2}
