@@ -72,7 +72,6 @@ header{height:88px;padding:28px calc(var(--pad) - 10px) 0 var(--pad);display:fle
 .leaf{background:var(--g)}.leaf *{touch-action:pan-y}
 .leaf::after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(120px + var(--sb));background:linear-gradient(#f5f5f500,var(--g) 50%);pointer-events:none}.brushing .leaf::after,.typing .leaf::after,.padded .leaf::after{display:none}
 .hd{position:absolute;left:var(--pad);right:var(--pad);top:24px;height:44px;display:grid;place-items:center;font-size:14px;pointer-events:none}
-.hd .sk{position:absolute;left:0;height:44px;pointer-events:auto;font-weight:500}
 .hd .no{min-width:64px;height:44px;font-variant-numeric:tabular-nums;color:var(--soft);pointer-events:auto}
 .scr{position:absolute;inset:72px 0 0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain}
 .body{position:relative;min-height:100%;padding:14px max(var(--pad),50% - 300px) 110px}
@@ -180,3 +179,8 @@ body:not(.inbook) #zones{justify-content:flex-end;padding-right:calc(var(--pad) 
 #shutlock{position:absolute;left:calc(50% - 12px);top:22%;width:24px;animation:pop .4s cubic-bezier(.2,1.4,.4,1)}@keyframes pop{from{transform:translateY(40px)}}
 #uplock{position:absolute;right:calc(var(--pad) + 6px);bottom:calc(124px + var(--sb));display:grid;gap:22px;width:24px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* птичка: ашық фонда лайм сызық көрінбейді, сондықтан лайм төсеніште */
+#bar [data-a=ok] svg,#bar.tight [data-a=ok] svg,#pad .top [data-k=ok] svg,#chp .top [data-k=ok] svg,.tools .ok svg{width:30px;height:30px;padding:5px;background:#c8ff00;border-radius:12px;corner-shape:squircle;color:var(--ink);stroke-width:2.2}
+#pen .k{width:46px;height:46px;padding:9px;background:#c8ff00;border-radius:18px;corner-shape:squircle;color:var(--ink);stroke-width:2}
+.name.pic{font-weight:600;text-shadow:0 0 calc(var(--bw)*.09) rgba(0,0,0,.55),0 1px 2px rgba(0,0,0,.45)}
