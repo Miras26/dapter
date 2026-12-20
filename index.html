@@ -22,6 +22,7 @@
 <div id="ink" hidden></div>
 
 <section id="sheet" hidden>
+  <button class="ic" id="fc" aria-label="Жазып отырған абзацқа көңіл бөлу" hidden><svg viewBox="0 0 24 24"><path class="a" d="M5 5.500h14M5 18.500h14"/><path class="b" d="M5 12h14"/></svg></button>
   <div id="bkn"></div>
   <div id="nums"></div>
   <div id="pages"></div>
@@ -52,7 +53,7 @@
   <div id="tocs"></div>
 </section>
 
-<section id="note" hidden><button class="ic bin" id="nbin" aria-label="Стикерді өшіру"></button><div class="st big"></div></section>
+<section id="note" hidden><button class="ic" id="ncol" aria-label="Түсін ауыстыру"><i></i></button><button class="ic bin" id="nbin" aria-label="Стикерді өшіру"></button><div class="st big"></div></section>
 
 <div id="zones" hidden><span class="bin" id="zbin"></span><span id="zoff"><svg viewBox="0 0 24 24"><path d="M5 5h14v9l-5 5H5zM19 14h-5v5"/></svg></span></div>
 <div id="toast" hidden><span></span><button>Қайтару</button></div>
@@ -60,12 +61,14 @@
 <div id="pad" hidden></div>
 <div id="chp" hidden></div>
 <div id="cw" hidden></div>
+<input type="file" id="cimg" accept="image/*" hidden>
 
 <section id="rec" hidden>
   <svg id="shutlock" viewBox="0 0 24 24"><path d="M8 11V8a4 4 0 0 1 8 0v3"/><rect x="5.5" y="11" width="13" height="9" rx="2.6"/></svg>
   <p id="clock">0:00</p>
   <div id="live"></div>
   <span id="left"><span class="bin"></span><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></span>
+  <button id="pause" class="ic" aria-label="Кідірту"><svg class="z" viewBox="0 0 24 24"><path d="M8.500 5.500v13M15.500 5.500v13"/></svg><svg class="g" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.500"/></svg></button>
   <button id="trash" class="ic bin" aria-label="Өшіру"></button>
   <span id="uplock"><svg viewBox="0 0 24 24"><path d="M8 11V8a4 4 0 0 1 8 0"/><rect x="5.5" y="11" width="13" height="9" rx="2.6"/></svg><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></span>
 </section>

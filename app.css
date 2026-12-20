@@ -57,7 +57,7 @@ header{height:88px;padding:28px calc(var(--pad) - 10px) 0 var(--pad);display:fle
 .big.brushing,.big.brushing *{touch-action:none;cursor:crosshair}
 .st .vv{display:flex;align-items:center;gap:.4em;font-weight:500;margin-bottom:.35em;pointer-events:none}.st .vv svg{width:1.2em;height:1.2em;fill:currentColor;stroke:none;flex:none}
 .st.fly{position:fixed;left:0;top:0;z-index:30;pointer-events:none;box-shadow:0 14px 26px rgba(20,20,30,.24)}
-.body .st{position:absolute;--s:38vw;touch-action:none;z-index:2}
+.body .st{position:absolute;touch-action:none;z-index:2}
 #note{background:rgba(245,245,245,.9);z-index:8;animation:in .2s}
 #nbin{position:absolute;right:calc(var(--pad) - 10px);top:28px}
 .st.big{--s:min(80vw,340px);position:absolute;left:calc(50% - var(--s)/2);top:88px;height:auto;min-height:min(var(--s),calc(100dvh - 150px));max-height:calc(100dvh - 146px);overflow-y:auto;font-size:16px;line-height:1.5;padding:22px;box-shadow:0 14px 34px rgba(20,20,30,.16)}
@@ -65,7 +65,7 @@ header{height:88px;padding:28px calc(var(--pad) - 10px) 0 var(--pad);display:fle
 
 /* бет */
 #ink{position:fixed;left:0;top:0;width:100vw;height:100lvh;background:var(--g);border-radius:72px;corner-shape:squircle;box-shadow:0 10px 70px rgba(20,20,30,.25);will-change:transform;transform-origin:0 0}
-#sheet{background:none;transition:opacity .22s;overflow:hidden}
+#sheet{--cw:min(100vw - 56px,600px);background:none;transition:opacity .22s;overflow:hidden}
 #sheet>.x{position:absolute;right:calc(var(--pad) - 14px);top:14px;z-index:5}
 #pages{position:absolute;inset:94px 0 0;overflow:hidden;background:var(--g)}
 .leaf,.flap,.shade{position:absolute;inset:0}
@@ -87,7 +87,7 @@ header{height:88px;padding:28px calc(var(--pad) - 10px) 0 var(--pad);display:fle
 /* сан ұяшықтың сол жартысында (1, 3, 5 … 15-орын), оң жартысы бос, такт сызығы сонда */
 .ed .tab{margin:8px 0 18px}.ed .tab+.tab{margin-top:42px}
 .ed .tab td{position:relative;border:0;height:24px}
-.ed .tab td[contenteditable]{padding:0 calc(min(100vw - 56px,600px)/16) 0 0;text-align:center;vertical-align:middle;font-size:12px;line-height:24px;font-weight:600;letter-spacing:-.03em;white-space:nowrap;overflow-wrap:normal;font-variant-numeric:tabular-nums;user-select:none;-webkit-user-select:none}
+.ed .tab td[contenteditable]{padding:0 calc(var(--cw)/16) 0 0;text-align:center;vertical-align:middle;font-size:12px;line-height:24px;font-weight:600;letter-spacing:-.03em;white-space:nowrap;overflow-wrap:normal;font-variant-numeric:tabular-nums;user-select:none;-webkit-user-select:none}
 .ed .tab td[contenteditable]{background:linear-gradient(#b4b3ba,#b4b3ba) 100% 50%/50% 1px no-repeat}.ed .tab td[contenteditable]:has(br){background-size:100% 1px}
 .ed .tab td.two{font-size:10.5px;letter-spacing:-.05em}
 .ed .tab td.cur::after{content:"";position:absolute;left:0;top:0;width:50%;height:100%;background:rgba(23,22,26,.13);border-radius:7px;corner-shape:squircle}
@@ -197,3 +197,20 @@ body:not(.inbook) #zones{justify-content:flex-end;padding-right:calc(var(--pad) 
 #bar [data-a=ok] svg,#bar.tight [data-a=ok] svg,#pad .top [data-k=ok] svg,#chp .top [data-k=ok] svg,.tools .ok svg{width:27px;height:27px;color:#b4f500;stroke-width:3.2}
 #pen .k{width:34px;height:34px;color:#b4f500;stroke-width:3.2}
 .name.pic{font-weight:600;text-shadow:0 0 calc(var(--bw)*.09) rgba(0,0,0,.55),0 1px 2px rgba(0,0,0,.45)}
+
+/* екі бет қатар */
+.two .leaf{right:auto;width:50%}.two{--cw:min(50vw - 56px,600px)}.two::after{content:"";position:absolute;left:calc(50% - 46px);width:92px;top:0;bottom:0;background:linear-gradient(90deg,#14141e00,#14141e14 48%,#14141e1f 50%,#14141e14 52%,#14141e00);pointer-events:none}
+.two .leaf{border-radius:0}.two.turning .leaf{will-change:clip-path,transform}.two::after{z-index:3}.over{z-index:4}.turning{user-select:none}
+#fc{position:absolute;left:calc(var(--pad) - 10px);top:14px;z-index:5;color:#a9a8b0}#fc svg{width:21px;height:21px}#fc .a{opacity:.45}#fc.on{color:var(--ink)}#fc.on .a{opacity:.25}#fc.on .b{stroke-width:2.4}
+#bar s{display:block;border-radius:50%;background:var(--ink)}
+/* дауыс */
+.voice{touch-action:pan-y}.wb{position:relative;flex:1;height:38px;display:flex;align-items:center;touch-action:none}.wb .wv{width:100%;flex:none;touch-action:none;pointer-events:none}
+.cut{width:30px;height:42px;display:grid;place-items:center;flex:none;color:#8c8b92;margin-right:-8px}.cut svg{width:19px;height:19px;stroke-width:1.4}.cut.ok svg{width:25px;height:25px;color:#b4f500;stroke-width:3.2}
+.cutting .wb{background:linear-gradient(90deg,transparent var(--a),rgba(180,245,0,.28) var(--a) var(--z),transparent var(--z));border-radius:6px}.cutting .wb::before,.cutting .wb::after{content:"";position:absolute;top:-2px;bottom:-2px;width:5px;border-radius:3px;background:var(--ink);left:calc(var(--a) - 2px)}.cutting .wb::after{left:calc(var(--z) - 3px)}.wv rect.off{opacity:.3}.cutting .bin{display:none}
+.vs{margin:10px 0}.vs .voice{margin:0}.voice.fly{position:fixed;left:0;top:0;z-index:30;pointer-events:none;box-shadow:0 14px 30px rgba(20,20,30,.2)}
+.vline{position:absolute;left:var(--pad);right:var(--pad);height:3px;border-radius:2px;background:#b4f500;pointer-events:none}
+#pause{display:none;position:absolute;left:calc(50% - 22px);bottom:calc(38px + var(--sb))}.lock #pause{display:grid}#pause svg{grid-area:1/1;width:28px;height:28px;stroke-width:2.2}#pause .g{opacity:0;fill:var(--red);stroke:none}.paused #pause .g{opacity:1}.paused #pause .z{opacity:0}.paused #live{opacity:.35}
+/* стикер */
+#ncol{position:absolute;right:calc(var(--pad) + 36px);top:28px}#ncol i{width:22px;height:22px;border-radius:9px;corner-shape:squircle;box-shadow:inset 0 0 0 1px rgba(20,20,30,.12)}
+.body .st{--s:38vw}.rz{position:absolute;right:0;bottom:0;width:30px;height:30px;touch-action:none}.rz::after{content:"";position:absolute;right:7px;bottom:7px;width:8px;height:8px;border-right:1.6px solid rgba(20,20,30,.3);border-bottom:1.6px solid rgba(20,20,30,.3);border-radius:0 0 3px 0}
+.tools .pic svg{width:22px;height:22px}
