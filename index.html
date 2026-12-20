@@ -14,7 +14,7 @@
 <body>
 <section id="home">
   <button class="ic" id="seek" aria-label="Іздеу"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
-  <button class="ic" id="copy" aria-label="Көшірме"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.500 10.500 12 15l4.500-4.500M5 19.500h14"/></svg></button>
+  <button class="ic" id="copy" aria-label="Аккаунт"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.500" r="3.800"/><path d="M4.800 19.500c1-3.700 3.700-5.500 7.200-5.500s6.200 1.800 7.200 5.500"/></svg></button>
   <div id="tray"></div>
   <div id="shelf"></div>
 </section>
@@ -42,7 +42,9 @@
 </section>
 
 <section id="cp" hidden>
-  <header><span class="tt">Көшірме</span><button class="ic x" aria-label="Жабу"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <header><span class="tt">Аккаунт</span><button class="ic x" aria-label="Жабу"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <button class="row" id="acIn"><b>Google арқылы кіру</b><span>Жазбаларың телефонда да, ноутбукта да бірдей болады</span></button>
+  <button class="row" id="acOut" hidden><b>Шығу</b><span>Жазбалар аккаунтта қалады, бұл құрылғыдан өшеді</span></button>
   <button class="row" id="cpOut"><b>Бәрін бір файлға сақтау</b><span>Файлды басқа жерге сақтап қой: Telegram, Google Drive</span></button>
   <button class="row" id="cpIn"><b>Файлдан қайтару</b><span>Қазіргі жазбаларың өшпейді, жоқтары қосылады</span></button>
   <input type="file" id="file" accept=".json,application/json" hidden>
@@ -74,5 +76,6 @@
 </section>
 <button id="pen" aria-label="Жазу. Басып тұрсаң, дауыс жазылады"><svg class="p" viewBox="0 0 24 24"><path d="M4.5 19.5l1-4.2L16.2 4.6a1.9 1.9 0 0 1 2.7 0l.5.5a1.9 1.9 0 0 1 0 2.7L8.7 18.5z"/></svg><svg class="m" viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg><svg class="k" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
 <script src="app.js"></script>
+<script src="sync.js"></script>
 </body>
 </html>

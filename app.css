@@ -140,13 +140,14 @@ body:not(.inbook) #zones{justify-content:flex-end;padding-right:calc(var(--pad) 
 #zones span{width:64px;height:64px;display:grid;place-items:center;transition:transform .15s}#zones svg{width:28px;height:28px}#zones .hot{transform:scale(1.45)}
 
 /* құралдар: пернетақтаның дәл үстінде */
-#bar{position:fixed;left:0;right:0;bottom:0;height:calc(44px + var(--sb));background:var(--g);display:flex;align-items:center;justify-content:space-between;padding:0 max(9px,50% - 260px) var(--sb);z-index:11}
+#bar{position:fixed;left:0;right:0;bottom:0;height:calc(44px + var(--sb));background:var(--g);display:flex;align-items:center;justify-content:space-between;padding:0 max(9px,50% - 260px) var(--sb);z-index:11;overflow:hidden}
+/* шеврон: екінші қатар бірінші қатардың астынан шығады */
+#bar.full{display:grid;grid-template-columns:repeat(8,1fr);grid-auto-rows:44px;align-items:start;align-content:start;transition:height .26s cubic-bezier(.2,0,.1,1)}#bar.full button{min-width:0;transition:opacity .2s,transform .26s cubic-bezier(.2,0,.1,1)}#bar.full button:nth-child(n+9){opacity:0;transform:translateY(-22px);visibility:hidden}#bar.more{height:calc(88px + var(--sb))}#bar.more button:nth-child(n+9){opacity:1;transform:none;visibility:visible}#bar [data-a=more] svg{transition:transform .26s cubic-bezier(.2,0,.1,1)}#bar.more [data-a=more] svg{transform:rotate(180deg)}#bar button.dim{opacity:.28}#bar.more button.dim:nth-child(n+9){opacity:.28}.tall.barred #toast{bottom:96px}
 #bar button *,#pad button *,#chp button *{pointer-events:none}#bar .dim{opacity:.28}#bar svg[style]{color:var(--ink)}#bar svg[style] path{stroke:var(--ink)}#bar svg[style]{border-bottom:3px solid var(--mk)}
-#bar button{height:44px;min-width:29px;display:grid;place-items:center;color:#77767d;font-size:15px;line-height:1}
+#bar button{height:44px;min-width:42px;display:grid;place-items:center;color:#77767d;font-size:15px;line-height:1}
 #bar .f1{font-family:Caveat}#bar .f2{font-style:italic}#bar [data-a=ok],#pad [data-k=ok]{color:var(--ink)}#bar [data-a=ok] svg,#pad [data-k=ok] svg{stroke-width:1.9}
 #bar svg{width:20px;height:20px;stroke-width:1.4}#bar .on{color:var(--ink)}#bar .on svg{stroke-width:2.1}
 #bar u{width:17px;height:17px;border-radius:7px;corner-shape:squircle;display:block}
-#bar.tight{padding:0 6px var(--sb)}#bar.tight button{min-width:27px}#bar.tight svg{width:18px;height:18px}
 #bar .bin{color:var(--red)}
 #pad{position:fixed;left:0;right:0;bottom:0;background:var(--g);padding:0 max(10px,50% - 240px) calc(8px + var(--sb));z-index:11;animation:in .15s}
 #pad .top{display:grid;grid-template-columns:1fr 44px 1fr;height:44px}#pad .top span{display:flex;justify-content:flex-end;gap:6px}#pad .top span:first-child{justify-content:flex-start}#pad .top button{width:44px;height:44px;display:grid;place-items:center;color:#77767d}#pad .top .bin{color:var(--red)}#pad .top [data-k=ok],#pad .top [data-k=next]{color:var(--ink)}
@@ -194,7 +195,7 @@ body:not(.inbook) #zones{justify-content:flex-end;padding-right:calc(var(--pad) 
 
 
 /* птичка: сызығының өзі лайм-неон */
-#bar [data-a=ok] svg,#bar.tight [data-a=ok] svg,#pad .top [data-k=ok] svg,#chp .top [data-k=ok] svg,.tools .ok svg{width:27px;height:27px;color:#b4f500;stroke-width:3.2}
+#bar [data-a=ok] svg,#pad .top [data-k=ok] svg,#chp .top [data-k=ok] svg,.tools .ok svg{width:27px;height:27px;color:#b4f500;stroke-width:3.2}
 #pen .k{width:34px;height:34px;color:#b4f500;stroke-width:3.2}
 .name.pic{font-weight:600;text-shadow:0 0 calc(var(--bw)*.09) rgba(0,0,0,.55),0 1px 2px rgba(0,0,0,.45)}
 

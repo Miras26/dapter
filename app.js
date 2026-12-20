@@ -41,13 +41,14 @@ document.querySelectorAll('.bin').forEach(b=>b.innerHTML=BIN);
    дәптер {k:'b',c,name,cover,at}
    бет    {c,nb,pg,ttl,h,t,v:[{id,name,sec,bars}],d:[{c,w,p}],m:{t,c},e}   e әдейі қосылған бос бет, h безендірілген мәтін, t жай мәтін, d кисть, m бетбелгі
    стикер {k:'s',c,h,t,v,col,r,on,x,y}   on: жабысқан бетінің id-і, жоқ болса үстелде */
-const D=new Map(); let db; const dirty=new Map(); let saveT;
+const D=new Map(); let db; const dirty=new Map(), SY=new Map(), syD=new Set(); let saveT, acc=null;
 const tx=(s,m,f)=>new Promise((ok,no)=>{const t=db.transaction(s,m),r=f(t.objectStore(s));t.oncomplete=()=>ok(r?.result);t.onerror=t.onabort=()=>no(t.error)});
 function flush(){
-  clearTimeout(saveT); if(!dirty.size||!db)return; const m=[...dirty]; dirty.clear();
+  clearTimeout(saveT); if(!db)return; if(syD.size){const m=[...syD];syD.clear();tx('s','readwrite',s=>{for(const id of m)SY.has(id)?s.put(SY.get(id),id):s.delete(id)}).catch(()=>m.forEach(x=>syD.add(x)))} if(!dirty.size)return; const m=[...dirty]; dirty.clear();
   tx('k','readwrite',s=>{for(const[id,v]of m)v?s.put(v,id):s.delete(id)}).catch(()=>{for(const[i,v]of m)if(!dirty.has(i))dirty.set(i,v);say('Сақталмады. Телефонда орын бар ма?')});
 }
-function save(id,v){v?D.set(id,v):D.delete(id);dirty.set(id,v||null);clearTimeout(saveT);saveT=setTimeout(flush,250)}
+/* far: басқа құрылғыдан келген өзгеріс, оны қайта жіберудің керегі жоқ */
+function save(id,v,far){v?D.set(id,v):D.delete(id);dirty.set(id,v||null);if(acc&&!far&&id!=='meta'){SY.set(id,{...SY.get(id),d:1});syD.add(id);pushSoon()}clearTimeout(saveT);saveT=setTimeout(flush,250)}
 addEventListener('pagehide',flush);
 const all=f=>[...D].filter(([,v])=>f(v)).sort((a,b)=>a[1].c-b[1].c);
 /* жеті тұрақты дәптер: аты, түсі, өз құралдары. Өшірілмейді */
@@ -121,7 +122,7 @@ const open=i=>!$(i).hidden, focusEd=()=>{const a=document.activeElement;return a
 function look(){
   const ed=focusEd(), a=document.activeElement, t=open('toast'), bar=!!(ed||br)&&!rec;
   B.classList.toggle('nopen',!!(car||br||pd||cd||a?.matches?.('textarea,.ed')||open('find')||open('over')||open('cp')||open('toc')||shelf.querySelector('.edit')));
-  $('bar').hidden=!bar;pages.classList.toggle('typing',!$('bar').hidden); B.classList.toggle('barred',bar); if(bar)drawBar(); else barMode='text';
+  $('bar').hidden=!bar;pages.classList.toggle('typing',!$('bar').hidden); B.classList.toggle('barred',bar); if(bar)drawBar(); else{barMode='text';barMore=false;barKey=''} B.classList.toggle('tall',bar&&$('bar').classList.contains('more'));
   B.classList.toggle('padded',!!(pd||cd)); B.classList.toggle('chords',!!cd); $('chp').hidden=!cd; $('pad').hidden=!pd; B.classList.toggle('inbook',!!mode);
   $('foot').hidden=!!(t||br||car||pd||cd||a?.matches?.('#sheet textarea,#sheet .ed')); $('more').hidden=!(mode&&leaf&&+leaf.dataset.pg===lastPg(cur)); $('mk').hidden=!!D.get(leaf?.dataset.id)?.m;
   if(mode&&leaf&&!turn&&Math.max(lastPg(cur),+leaf.dataset.pg,1)!==nums.children.length)drawNums();
@@ -275,7 +276,7 @@ const flap=mk('div','flap'), sh1=mk('div','shade'), sh2=mk('div','shade');
 function lay(l,top){
   const keep={};pages.querySelectorAll('.leaf').forEach(x=>keep[x.dataset.pg]=x.querySelector('.scr').scrollTop); pages.classList.remove('turning');pages.classList.toggle('duo',duo());
   leaf=l; if(duo()){const p=+l.dataset.pg,[a,b]=spread(p),m=pageOf(p===a?b:a);l.style.left=p===a?'0':'50%';m.style.left=p===a?'50%':'0';pages.replaceChildren(l,m,sh1,sh2,flap);if(keep[m.dataset.pg])m.querySelector('.scr').scrollTop=keep[m.dataset.pg]}else{l.style.left='';pages.replaceChildren(l,sh1,sh2,flap)}
-  drawNums();if(top)l.querySelector('.scr').scrollTop=top;drawMarks();look();
+  top??=HM.get(l.dataset.id)?.y;drawNums();if(top)l.querySelector('.scr').scrollTop=top;base(l);drawMarks();look();
 }
 function useLeaf(l){if(!l||l===leaf||turn||!duo())return;closePad();closeCh();hideCw();commit();leaf=l;drawNums();drawMarks();look()}
 for(const n of['pointerdown','focusin'])pages.addEventListener(n,e=>useLeaf(e.target.closest('.leaf')),true);
@@ -328,7 +329,7 @@ nums.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||br||
 function spread(p){const a=p%2?p:p-1;return[a,a+1]}
 function beginTwo(dir,y,to){
   const [a]=spread(+leaf.dataset.pg),[b]=spread(to||a+2*dir); if(b===a||b<1||dir>0&&b>lastPg(cur)+1)return null;
-  closePad(); closeCh(); hideCw(); commit(); document.activeElement?.blur(); hushAudio(); const W=PW(),H=pages.clientHeight,low=(y??H)>H/2,lo=Math.min(a,b),hi=Math.max(a,b),E=n=>[...pages.querySelectorAll('.leaf')].find(l=>+l.dataset.pg===n)||pageOf(n);
+  closePad(); closeCh(); hideCw(); commit(); stash(leaf); document.activeElement?.blur(); hushAudio(); const W=PW(),H=pages.clientHeight,low=(y??H)>H/2,lo=Math.min(a,b),hi=Math.max(a,b),E=n=>[...pages.querySelectorAll('.leaf')].find(l=>+l.dataset.pg===n)||pageOf(n);
   const L1=E(lo),R1=E(lo+1),L2=E(hi),R2=E(hi+1); for(const[e,x]of[[L1,0],[R2,1],[R1,1],[L2,0]])e.style.left=x?'50%':'0'; pages.replaceChildren(L1,R2,sh1,R1,L2,flap,sh2); L2.style.transformOrigin='0 0';
   turn={two:true,dir,R1,L2,other:to?(+L1.dataset.pg===to||+L2.dataset.pg===to?(dir>0?L2:L1):(dir>0?R2:R1)):dir>0?L2:L1,cy:low?H:0,x:dir>0?W:-W,y:low?H:0}; for(const e of[L2,flap,sh2])e.classList.add('over'); pages.classList.add('turning'); fold(turn); return turn;
 }
@@ -336,7 +337,7 @@ function begin(dir,y,to){
   if(duo()&&!turn&&mode&&!br)return beginTwo(dir,y,to);
   if(turn||!mode||br)return null; const n=+leaf.dataset.pg, H=pages.clientHeight, W=pages.clientWidth;
   if(dir>0?n>lastPg(cur):n<=1)return null;
-  closePad(); closeCh(); hideCw(); commit(); document.activeElement?.blur(); hushAudio(); const other=pageOf(to||n+dir), low=(y??H)>H/2;
+  closePad(); closeCh(); hideCw(); commit(); stash(leaf); document.activeElement?.blur(); hushAudio(); const other=pageOf(to||n+dir), low=(y??H)>H/2;
   turn={dir,other,top:dir>0?leaf:other,cy:low?H:0,x:dir>0?W:-W,y:low?H:0};
   dir>0?pages.prepend(other):pages.insertBefore(other,leaf.nextSibling); pages.insertBefore(sh1,turn.top); pages.append(sh2,flap);
   pages.classList.add('turning'); fold(turn); return turn;
@@ -405,7 +406,7 @@ const own=el=>{const l=el.closest('.leaf');return l?l.dataset.id:nt?.id}, make=e
 let wet,wetT;
 /* іздеу мен мазмұнға керек таза мәтін: аккорд, таб, дауыс карточкасы кірмейді */
 function textOf(ed){let t='';(function w(x){for(const n of x.childNodes){if(n.nodeType===3){t+=n.data;continue}if(n.nodeType!==1||n.matches('.al,.vs,.tab'))continue;const k=n.nodeName;if(k==='BR'){t+='\n';continue}const blk=/^(DIV|TR|TABLE)$/.test(k);if(blk&&t&&!t.endsWith('\n'))t+='\n';w(n);if(k==='TD')t+=' ';if(blk&&!t.endsWith('\n'))t+='\n'}})(ed);return t.replace(/[\u200b]/g,'').replace(/\u00a0/g,' ').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim()}
-function commit(){clearTimeout(wetT);const a=wet;wet=null;if(!a||!a.isConnected)return;const t=textOf(a),h=scrub(a);if(!own(a)&&!t&&!RICH.test(h))return;const id=make(a);save(id,{...D.get(id),h,t});drawRow(a.closest('.leaf'))}
+function commit(){clearTimeout(wetT);const a=wet;wet=null;if(!a||!a.isConnected)return;const t=textOf(a),h=scrub(a);if(!own(a)&&!t&&!RICH.test(h))return;const id=make(a);save(id,{...D.get(id),h,t});drawRow(a.closest('.leaf'));follow(a.closest('.leaf'))}
 const soak=a=>{wet=a;clearTimeout(wetT);wetT=setTimeout(commit,160)};
 const oneLine=a=>{if(/\n/.test(a.value))a.value=a.value.replace(/\n/g,' ')};
 document.addEventListener('input',e=>{
@@ -434,7 +435,10 @@ function seen(){
 }
 const FN=['жай','қолжазба','италик'], CN=['қара','күрең қызыл','сұр'];
 /* түймелер басылып жатқанда ауысып кетпесін: элементтің өзі қалады, іші ғана жаңарады */
-function fillBar(h){const t=mk('div');t.innerHTML=h;const B2=$('bar'),a=[...B2.children],b=[...t.children];if(a.length===b.length&&a.every((x,i)=>x.dataset.a===b[i].dataset.a))a.forEach((x,i)=>{x.className=b[i].className;x.setAttribute('aria-label',b[i].getAttribute('aria-label'));if(x.innerHTML!==b[i].innerHTML)x.innerHTML=b[i].innerHTML});else B2.replaceChildren(...b)}
+const FIRST=['b','m','font','color','table','ins','brush','rp','cp','chord','tab']; let barMore=false;
+/* жетеуден көп болса: алғашқылары, қасында шеврон. Шеврон қалғанын астынан шығарады */
+function foldBar(h){const t=mk('div');t.innerHTML=h;const L=[...t.children],keep=inCell()&&!br?['rp','cp','b','m','color']:FIRST;if(L.length>7){const k=a=>L.find(x=>x.dataset.a===a),top=keep.map(k).filter(Boolean).slice(0,5);top.push(k('undo'));const rest=L.filter(x=>!top.includes(x)&&x.dataset.a!=='ok'),c=mk('div');c.innerHTML=btn('more',ic('M7 10l5 5 5-5'),barMore?'Құралдарды жию':'Тағы құралдар',barMore);t.replaceChildren(...top,c.firstChild,k('ok'),...rest)}$('bar').classList.toggle('more',L.length>7&&barMore);$('bar').classList.toggle('full',L.length>7);return t}
+function fillBar(h){const t=foldBar(h);const B2=$('bar'),a=[...B2.children],b=[...t.children];if(a.length===b.length&&a.every((x,i)=>x.dataset.a===b[i].dataset.a))a.forEach((x,i)=>{x.className=b[i].className;x.setAttribute('aria-label',b[i].getAttribute('aria-label'));if(x.innerHTML!==b[i].innerHTML)x.innerHTML=b[i].innerHTML});else B2.replaceChildren(...b)}
 function drawBar(){
   const cell=br?null:inCell(), w=br?{}:seen(), dot=i=>`<u style="background:${INKS[i]}"></u>`; let h;
   if(br)h=btn('er',ic(P.er),'Өшіргіш',br.er)+btn('bw',`<s style="width:${[5,10,17][br.w]}px;height:${[5,10,17][br.w]}px"></s>`,'Қалыңдығы: '+BWN[br.w])+btn('color',`<u style="background:${BRC[br.c]}"></u>`,'Түс: '+BRN[br.c],!br.er);
@@ -444,13 +448,13 @@ function drawBar(){
     const L=(nt?'ind cen b m brush font color':KD[kindOf(cur)]?.[2]||'ind cen b m brush font color ins').split(' ');
     h=L.filter(x=>!cell||/^(b|m|font|color)$/.test(x)).map(x=>all[x]()).join('')+(cell?btn('rp',ic(P.rp),'Жол қосу')+btn('cp',ic(P.cp),'Баған қосу')+btn('rm',ic(P.rm),'Жолды алу')+btn('cm',ic(P.cm),'Бағанды алу')+btn('tdel',BIN,'Кестені өшіру'):'');
   }
-  const can=br?br.r?.length:H.r?.length; h+=btn('undo',ic(P.u),'Артқа қайтару')+btn('redo',ic(P.re),'Алға қайтару').replace('class="','class="'+(can?'':'dim '))+btn('ok',ic(P.ok),'Болды'); $('bar').classList.toggle('tight',!!cell); if(h!==barKey){barKey=h;fillBar(h)}
+  const can=br?br.r?.length:H.r?.length; h+=btn('undo',ic(P.u),'Артқа қайтару')+btn('redo',ic(P.re),'Алға қайтару').replace('class="','class="'+(can?'':'dim '))+btn('ok',ic(P.ok),'Болды'); if(h!==barKey){barKey=h;fillBar(h)}
 }
 function see(){
   const ed=focusEd(),s=getSelection();if(!ed||!s.rangeCount||car||turn)return;const g=s.getRangeAt(0),n=s.focusNode,x=n?.nodeType===1?n.childNodes[Math.min(s.focusOffset,n.childNodes.length-1)]||n:null;
   let c=null;if(s.isCollapsed)c=g.getClientRects()[0];if(!c&&s.isCollapsed&&x?.getBoundingClientRect)c=x.getBoundingClientRect();if(!c||!c.height)return;
   let p=ed;while(p&&p!==B&&!(p.scrollHeight>p.clientHeight+1&&/auto|scroll/.test(getComputedStyle(p).overflowY)))p=p.parentElement;if(!p||p===B)return;
-  const v=p.getBoundingClientRect(),lo=Math.min(v.bottom,innerHeight-44)-18,hi=v.top+10;if(c.bottom>lo)p.scrollTop+=c.bottom-lo;else if(c.top<hi)p.scrollTop-=hi-c.top;
+  const v=p.getBoundingClientRect(),lo=Math.min(v.bottom,innerHeight-($('bar').offsetHeight||44))-18,hi=v.top+10;if(c.bottom>lo)p.scrollTop+=c.bottom-lo;else if(c.top<hi)p.scrollTop-=hi-c.top;
 }
 document.addEventListener('input',()=>requestAnimationFrame(see));addEventListener('resize',()=>setTimeout(see,60));
 document.addEventListener('selectionchange',()=>{if(focusEd()&&!$('bar').hidden)drawBar()});
@@ -460,6 +464,7 @@ const fmt=(c,v)=>{document.execCommand('styleWithCSS',false,true);document.execC
 function tool(a){
   if(br){if(a==='ok')brush(false);else if(a==='er'){br.er=!br.er;look()}else if(a==='undo'){const d=br.h.pop();if(d){(br.r||=[]).push(inkOf());putInk(d)}look()}else if(a==='redo'){const d=br.r?.pop();if(d){br.h.push(inkOf());putInk(d)}look()}else if(a==='bw'){br.w=(br.w+1)%3;br.er=false;pref('bw',br.w);look()}else{if(br.er)br.er=false;else br.c=(br.c+1)%5;pref('bc',br.c);look()}return}
   if(a==='ok'){commit();if(nt)closeNote();else document.activeElement?.blur();return}
+  if(a==='more'){barMore=!barMore;barKey='';drawBar();B.classList.toggle('tall',barMore);requestAnimationFrame(see);return}
   const ed=focusEd(); if(a==='brush')return brush(true); if(!ed)return; endComp();
   if(a==='chord'){barMode='text';const g=getSelection().getRangeAt(0);let L=lineOf(g.startContainer);if(!L||L.nodeType!==1||L.nodeName!=='DIV'){fmt('formatBlock','div');L=lineOf(getSelection().anchorNode)}if(L?.nodeName!=='DIV'){L=LN();ed.append(L);caretIn(L)}
     let al=isAl(L)?L:L.previousElementSibling;if(!isAl(al)){al=AL();L.before(al)}const c=g.getClientRects()[0],x=c?c.left:alX(L);return openCh(al,(isAl(L)||!c?x:sylX(x+1,c.top+c.height/2,L))-alX(al))}
@@ -732,12 +737,42 @@ chp.addEventListener('click',e=>{
 
 /* қайтару */
 let H={}, jotT;
+/* әр беттің тоқтаған жері: курсор, сырғыған орны, қайтару тарихы. Қосымша жабылса да сақталады */
+const HM=new Map(), same=(a,b)=>scrubText(a)===scrubText(b);
+function stash(l){
+  const id=l?.dataset.id; if(!id||!D.has(id))return; const was=HM.get(id)||{},ed=l.querySelector('.ed'),o={...was,y:Math.round(l.querySelector('.scr').scrollTop),n:Date.now()};
+  if(H.ed===ed){jotNow();let z=0,S=[];for(const x of[...H.s].reverse()){z+=x.h.length;if(S.length&&(z>3e5||S.length>59))break;S.unshift(x)}o.s=S;o.r=(H.r||[]).slice(-40);const c=spotOf(ed);if(c!==null)o.c=c}
+  HM.set(id,o); if(db)tx('h','readwrite',s=>{s.put(o,id);if(HM.size>150){const k=[...HM].sort((a,b)=>a[1].n-b[1].n)[0][0];HM.delete(k);s.delete(k)}}).catch(()=>{});
+}
+function jotNow(){const ed=H.ed;if(!ed?.isConnected||!H.s)return;clearTimeout(jotT);const h=ed.innerHTML;if(h!==H.s.at(-1).h){H.r=[];H.s.push({h,c:spotOf(ed)})}}
+/* бетке қайта кіргенде тарихы жалғасады */
+function begins(ed){const id=own(ed),m=!nt&&HM.get(id),h=ed.innerHTML;H={ed,s:[{h,c:null}]};if(m?.s?.length&&same(m.s.at(-1).h,h)){H.s=[...m.s.slice(0,-1),{h,c:m.c??null}];H.r=[...(m.r||[])]}}
+const spotSet=(ed,n)=>{let w=document.createTreeWalker(ed,4),t,last=null;while(t=w.nextNode()){last=t;if(n<=t.length)break;n-=t.length}if(!last)return false;getSelection().collapse(last,Math.min(n,last.length));return true};
 const spotOf=ed=>{const s=getSelection();if(!s.rangeCount||!ed.contains(s.anchorNode))return null;const r=s.getRangeAt(0).cloneRange();r.selectNodeContents(ed);r.setEnd(s.anchorNode,s.anchorOffset);return r.toString().length};
-function jot(now){const ed=focusEd();if(!ed)return;if(H.ed!==ed)H={ed,s:[{h:H.ed===ed?'':ed.dataset.h0??ed.innerHTML,c:null}]};clearTimeout(jotT);const go=()=>{if(H.ed!==ed)return;const h=ed.innerHTML;if(h!==H.s.at(-1).h){if(H.r?.length){H.r=[];setTimeout(()=>focusEd()&&drawBar())}H.s.push({h,c:spotOf(ed)});if(H.s.length>120)H.s.shift()}};now?go():jotT=setTimeout(go,450)}
-document.addEventListener('focusin',e=>{if(e.target.classList?.contains('ed')&&H.ed!==e.target)H={ed:e.target,s:[{h:e.target.innerHTML,c:null}]}});
+function jot(now){const ed=focusEd();if(!ed)return;if(H.ed!==ed)begins(ed);clearTimeout(jotT);const go=()=>{if(H.ed!==ed)return;const h=ed.innerHTML;if(h!==H.s.at(-1).h){if(H.r?.length){H.r=[];setTimeout(()=>focusEd()&&drawBar())}H.s.push({h,c:spotOf(ed)});if(H.s.length>120)H.s.shift()}};now?go():jotT=setTimeout(go,450)}
+document.addEventListener('focusin',e=>{const ed=e.target;if(ed.classList?.contains('ed')&&H.ed!==ed)begins(ed)});
+pages.addEventListener('focusout',e=>{if(e.target.classList?.contains('ed')&&!turn){commit();stash(e.target.closest('.leaf'))}},true);
 function wind(h,c){const ed=H.ed;ed.innerHTML=h;dress(ed);let n=c??ed.textContent.length,w=document.createTreeWalker(ed,4),t,last=null;while(t=w.nextNode()){last=t;if(n<=t.length)break;n-=t.length}if(last){const r=document.createRange();r.setStart(last,Math.min(n,last.length));const s=getSelection();s.removeAllRanges();s.addRange(r)}else caretIn(ed);bare(ed);soak(ed)}
 function undoEd(){if(!focusEd())return;jot(true);if(H.s.length<2)return;(H.r||=[]).push(H.s.pop());const{h,c}=H.s.at(-1);wind(h,c)}
 function redoEd(){if(!focusEd()||!H.r?.length)return;const x=H.r.pop();H.s.push(x);wind(x.h,x.c)}
+
+/* ---- Сызба мен стикер қасындағы мәтінге ілеседі: мәтін төмен түссе, олар да түседі ---- */
+function geo(ed){const b=ed.closest('.body').getBoundingClientRect().top,o=[],r=document.createRange();for(const n of ed.childNodes){let q;if(n.nodeType===1){if(n.nodeName==='BR')continue;q=n.getBoundingClientRect()}else if(n.nodeType===3&&n.data){r.selectNode(n);q=r.getBoundingClientRect()}if(q?.height)o.push({k:n.nodeName+(n.dataset?.v||'')+n.textContent.replace(/\u200b/g,''),t:q.top-b,b:q.bottom-b})}o.W=PW();return o}
+const hasArt=l=>{const id=l?.dataset.id;return!!id&&(D.get(id)?.d?.length>0||stuck(id).length>0)};
+function base(l){if(hasArt(l))l.querySelector('.ed')._g=geo(l.querySelector('.ed'))}
+/* бір-біріне тиіп тұрған сызықтар бір сурет болып жылжиды */
+function groups(d,W){const G=d.map((s,i)=>{const x=s.p.filter((_,k)=>!(k%2)),y=s.p.filter((_,k)=>k%2),e=.02;return{i:[i],x0:Math.min(...x)-e,x1:Math.max(...x)+e,y0:Math.min(...y)-e,y1:Math.max(...y)+e}});for(let a=0;a<G.length;a++)for(let b=a+1;b<G.length;b++){const p=G[a],q=G[b];if(p.x0<q.x1&&q.x0<p.x1&&p.y0<q.y1&&q.y0<p.y1){G[a]={i:[...p.i,...q.i],x0:Math.min(p.x0,q.x0),x1:Math.max(p.x1,q.x1),y0:Math.min(p.y0,q.y0),y1:Math.max(p.y1,q.y1)};G.splice(b,1);b=a}}return G.map(g=>({i:g.i,y:(g.y0+.02)*W}))}
+function follow(l){
+  const ed=l?.querySelector('.ed'); if(!ed||nt||br||turn||!hasArt(l))return; const A=ed._g,Z=geo(ed); ed._g=Z; if(!A?.length||!Z.length||A.W!==Z.W)return;
+  let p=0,q=0; while(p<A.length&&p<Z.length&&A[p].k===Z[p].k)p++; while(q<A.length-p&&q<Z.length-p&&A.at(-1-q).k===Z.at(-1-q).k)q++; const eq=A.length===Z.length;
+  const to=i=>i<p||eq?i:i>=A.length-q?i+Z.length-A.length:Math.min(p,Z.length-1), W=Z.W;
+  const dy=y=>{let i=-1;for(let k=0;k<A.length;k++)if(A[k].t<=y+3)i=k;if(i<0)return 0;if(i===A.length-1&&y>A[i].b+2)return Z.at(-1).b>A[i].b+1?Math.max(0,Z.at(-1).b+10-y):0;return Z[to(i)].t-A[i].t};
+  const id=l.dataset.id,P=D.get(id); if(P.d?.length){const d=[...P.d];let ch=false;for(const g of groups(P.d,W)){const m=dy(g.y);if(Math.abs(m)<.5)continue;ch=true;for(const i of g.i)d[i]={...d[i],p:d[i].p.map((v,k)=>k%2?+(v+m/W).toFixed(4):v)}}if(ch){save(id,{...P,d});strokes(l.querySelector('.draw'),d,W)}}
+  for(const[i,s]of stuck(id)){const m=dy(s.y*W);if(Math.abs(m)<.5)continue;const y=+(s.y+m/W).toFixed(4);save(i,{...s,y});const e=l.querySelector(`.st[data-s="${i}"]`);if(e)e.style.top=y*W+'px'}
+}
+pages.addEventListener('focusin',e=>{if(e.target.classList?.contains('ed'))base(e.target.closest('.leaf'))});
+document.addEventListener('input',e=>{const l=e.target.closest?.('.leaf');if(l&&e.target.classList.contains('ed'))requestAnimationFrame(()=>l.isConnected&&follow(l))});
+document.fonts?.ready.then(()=>{if(leaf)base(leaf)}); addEventListener('resize',()=>setTimeout(()=>{if(leaf)base(leaf)},90));
 
 /* ---- Нөмірлі тізім: «1. » деп басталса, келесі жолда «2. » өзі шығады. Бос нөмірде төмен түссең, тізім бітеді ---- */
 let nextNo=0, lastN=null; document.addEventListener('selectionchange',()=>{if(focusEd())lastN=getSelection().anchorNode});
@@ -805,7 +840,7 @@ async function openBook(id,pg,quick){
 }
 function show(){const s=$('sheet');s.hidden=false;s.style.opacity='0';setTimeout(()=>s.style.opacity='',720);look()}
 async function closeSheet(){
-  if(!mode||turn)return; closePad(); closeCh(); hideCw(); if(br)brush(false); commit(); const id=cur; save(id,{...D.get(id),at:+leaf.dataset.pg}); document.activeElement?.blur(); hushAudio(); mode=''; cur=null; flush();
+  if(!mode||turn)return; closePad(); closeCh(); hideCw(); if(br)brush(false); commit(); stash(leaf); pref('open',''); const id=cur; if(D.get(id).at!==+leaf.dataset.pg)save(id,{...D.get(id),at:+leaf.dataset.pg}); document.activeElement?.blur(); hushAudio(); mode=''; cur=null; flush();
   const find=open('find'); if(find)hits(); drawShelf(); look();
   if(find){const a=await play($('sheet'),[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(24px)'}],{duration:180});$('sheet').hidden=true;a?.cancel();look();return}
   const s=slotOf(id); s.scrollIntoView({block:'nearest'}); const r=s.querySelector('.obj').getBoundingClientRect(),f=s.querySelector('.flip');f.style.transition='none';s.classList.add('open');f.offsetWidth;f.style.transition='';
@@ -837,7 +872,7 @@ gridEl.addEventListener('pointermove',e=>{if(gc&&!car&&Math.hypot(e.clientX-gc.x
 $('copy').onclick=()=>{$('cp').hidden=false;look()};
 $('cpOut').onclick=async()=>{
   const b=$('cpOut').lastElementChild,was=b.textContent; b.textContent='Дайындалып жатыр…'; flush(); const url64=x=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(x)});
-  try{const parts=['{"dapter":22,"k":',JSON.stringify([...D]),',"a":{'];let f=true;for(const[,p]of D)for(const v of p.v||[]){const x=await tx('a','readonly',s=>s.get(v.id));if(x){parts.push((f?'':',')+JSON.stringify(v.id)+':'+JSON.stringify(await url64(x)));f=false}}parts.push('}}');
+  try{const parts=['{"dapter":23,"k":',JSON.stringify([...D]),',"a":{'];let f=true;for(const[,p]of D)for(const v of p.v||[]){const x=await tx('a','readonly',s=>s.get(v.id));if(x){parts.push((f?'':',')+JSON.stringify(v.id)+':'+JSON.stringify(await url64(x)));f=false}}parts.push('}}');
     const a=mk('a');a.href=URL.createObjectURL(new Blob(parts,{type:'application/json'}));a.download='note '+dayKey(Date.now())+'.json';B.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);say('Сақталды')}
   catch{say('Көшірме шықпады')} b.textContent=was;
 };
@@ -854,7 +889,7 @@ async function bring(j){
     {const p={c:num(v.c),t:str(v.t),h:limed(scrubText(untab(str(htm(v))))),v:vs,...(Array.isArray(v.d)&&v.d.length?{d:v.d.map(s=>({c:num(s.c),w:num(s.w),p:(s.p||[]).map(num)}))}:{})};if(v.k==='s')save(id,{k:'s',...p,col:num(v.col),r:num(v.r),...(v.on?{on:str(v.on),x:num(v.x),y:num(v.y),...(v.w?{w:num(v.w)}:{})}:{})});else if(v.nb)save(id,{...p,nb:map[v.nb]||str(v.nb),pg:(num(v.pg)||1)+(off[v.nb]||0),...(v.m?{m:{t:str(v.m.t),c:num(v.m.c)}}:{}),...(v.e?{e:1}:{}),d:p.d||[]});if(v.nb)save(id,{...D.get(id),ttl:str(v.ttl),...(v.cp?{cp:Math.min(7,num(v.cp))}:{}),...(old?lower(D.get(id)):{})});else if(v.on&&old)save(id,{...D.get(id),y:num(v.y)+TH()})}added++}
   for(const[id,u]of Object.entries(j.a||{}))if(/^data:audio\//.test(u)){const b=await(await fetch(u)).blob();await tx('a','readwrite',s=>{s.put(b,id)})}
   for(const[b]of books()){let n=0;for(const[id,p]of inBook(b)){n=Math.max(n+1,p.pg);if(p.pg!==n)save(id,{...p,pg:n})}}
-  for(const[id,s]of all(v=>v.k==='s'&&v.on&&!D.has(v.on))){const{on,...r}=s;save(id,r)} kinds(); flush(); drawShelf(); return added;
+  for(const[id,s]of all(v=>v.k==='s'&&v.on&&!D.has(v.on))){const{on,...r}=s;save(id,r)} kinds(); if(acc)canon(); flush(); drawShelf(); return added;
 }
 
 /* ---- Мазмұн: дәптерді басып тұрғанда беттері шығады ---- */
@@ -889,14 +924,14 @@ addEventListener('keydown',e=>{if(e.key==='Escape')back();else if(mode&&!nt&&!br
 
 /* ---- Тыңдау ---- */
 const au=new Audio(); let on=null, url, raf;
-async function wipe(p){for(const v of p?.v||[])tx('a','readwrite',s=>{s.delete(v.id)}).catch(()=>{})}
+async function wipe(p){for(const v of p?.v||[])dropVoice(v.id),tx('a','readwrite',s=>{s.delete(v.id)}).catch(()=>{})}
 function paint(){if(!on)return;const t=au.currentTime,r=[...on.el.querySelectorAll('rect')],k=t/on.v.sec*r.length;r.forEach((x,i)=>x.classList.toggle('on',i<=k));on.el.querySelector('.ln').textContent=mmss(t);raf=setTimeout(paint,50)}
 function hushAudio(){clearTimeout(raf);au.pause();if(!on)return;const e=on.el;e.querySelector('.pl path').setAttribute('d',I.play);e.querySelectorAll('rect').forEach(x=>x.classList.remove('on'));e.querySelector('.ln').textContent=mmss(on.v.sec);on=null}
 const voiceOf=el=>{const id=own(el);return[id,D.get(id)?.v.find(v=>v.id===el.dataset.v)]};
 /* f: толқынның қай жерінен (0…1) */
 async function listen(el,f){
   if(on?.el===el){if(f===undefined)return hushAudio();if(on.go)au.currentTime=f*on.v.sec;else on.f=f;return} hushAudio(); const[,v]=voiceOf(el); if(!v)return;
-  const me=on={el,v,f}; el.querySelector('.pl path').setAttribute('d',I.stop); const b=await tx('a','readonly',s=>s.get(v.id)); if(on!==me)return; if(!b){hushAudio();return say('Дауыс табылмады')}
+  const me=on={el,v,f}; el.querySelector('.pl path').setAttribute('d',I.stop); let b=await tx('a','readonly',s=>s.get(v.id)); if(on!==me)return; if(!b&&acc){b=await needVoice(v.id);if(on!==me)return} if(!b){hushAudio();return say('Дауыс табылмады')}
   if(url)URL.revokeObjectURL(url); url=URL.createObjectURL(b); au.src=url; const once=n=>new Promise(r=>{au.addEventListener(n,r,{once:true});setTimeout(r,1500)});
   try{const from=(me.f||0)*v.sec; if(from>.05){if(au.readyState<1)await once('loadedmetadata');if(!isFinite(au.duration)){const w=once('durationchange');au.currentTime=1e7;await w}if(on!==me)return;const w=once('seeked');au.currentTime=(me.f||0)*v.sec;await w;if(on!==me)return} await au.play(); if(on!==me)return; me.go=true; paint()}catch{if(on===me){hushAudio();say('Ойнату болмады')}}
 }
@@ -943,7 +978,7 @@ const lift=ok=>{clearTimeout(hold);pen.classList.remove('press');pen.style.trans
 pen.addEventListener('pointerup',()=>lift(true)); pen.addEventListener('pointercancel',()=>lift(false));
 pen.addEventListener('click',()=>{
   if(held){held=false;return} if(rec){if(rec.lock)stopRec(true);return}
-  const ed=nt?big.querySelector('.ed'):mode?leaf.querySelector('.ed'):null; if(!ed)return openNote(null,penRect()); ed.focus(); caretIn(ed.lastChild&&ed.lastChild.nodeType===1&&ed.lastChild.tagName!=='TABLE'&&ed.lastChild.tagName!=='BR'?ed.lastChild:ed,true);
+  const ed=nt?big.querySelector('.ed'):mode?leaf.querySelector('.ed'):null; if(!ed)return openNote(null,penRect()); const at=!nt&&HM.get(leaf.dataset.id)?.c; ed.focus({preventScroll:!!at}); if(at&&spotSet(ed,at)){requestAnimationFrame(see);return} caretIn(ed.lastChild&&ed.lastChild.nodeType===1&&ed.lastChild.tagName!=='TABLE'&&ed.lastChild.tagName!=='BR'?ed.lastChild:ed,true);
 });
 async function startRec(){
   held=true; commit(); hushAudio(); const r=rec={lv:[],ch:[],lock:false,sec:0}; buzz(12);
@@ -972,21 +1007,26 @@ async function stopRec(ok){
   const live=focusEd()===ed; if(!nt&&(live||!ed.classList.contains('e')&&ed.childNodes.length)){const at=live?getSelection().anchorNode:lastN;blocks(ed);let L=at&&at!==ed&&ed.contains(at)?lineOf(at):ed.lastElementChild;if(L===ed.lastElementChild&&!live&&L&&emptyLn(L)&&L.previousElementSibling&&!ed.dataset.song)L=L.previousElementSibling;if(isAl(L))L=L.nextElementSibling;const d=mk('div','vs');d.dataset.v=v.id;d.contentEditable='false';d.append(e);L?.nodeType===1?L.after(d):ed.append(d);if(!d.nextSibling&&!ed.dataset.song)d.after(LN());bare(ed);soak(ed);if(live)jot(true);commit()}else ed.before(e); e.scrollIntoView({block:'nearest'}); look();
   play(e,[{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.2,0,.1,1)'}).then(a=>a?.cancel());
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(rec)stopRec(true);commit();flush()}else fresh()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(rec)stopRec(true);commit();if(mode&&leaf){stash(leaf);pref('open',JSON.stringify({b:cur,p:+leaf.dataset.pg}))}flush();pushNow()}else{fresh();wakeFar()}});
 addEventListener('pagehide',()=>{commit();flush()});
 
 /* ---- Жаңарту: ашқанда не қайта кіргенде жаңа нұсқа болса, өзі ауысады ---- */
-const VER='22';
-async function fresh(){if(mode||rec||nt||open('cp')||open('toc')||shelf.querySelector('.edit')||!$('find').hidden||!navigator.onLine)return;try{const v=(await(await fetch('v.txt',{cache:'no-store'})).text()).trim();if(v&&v!==VER&&!mode&&!rec&&pref('tried')!==v){pref('tried',v);flush();await wait(400);location.reload()}}catch{}}
+const VER='23';
+const idle=()=>!(mode||rec||nt||open('cp')||open('toc')||shelf.querySelector('.edit')||!$('find').hidden);
+/* жаңа нұсқа артта жүктеліп болған соң, басты бетте тұрғанда ауысады */
+let newer=false; const SW=navigator.serviceWorker, hadSW=!!SW?.controller; SW?.addEventListener('controllerchange',()=>{if(hadSW){newer=true;fresh()}});
+async function fresh(){if(!idle())return;if(newer){flush();await wait(300);if(idle())location.reload();return}if(navigator.onLine)SW?.getRegistration().then(r=>r?.update()).catch(()=>{})}
 
 /* ---- Іске қосу ---- */
 (async()=>{
   try{
-    db=await new Promise((ok,no)=>{const r=indexedDB.open('dapter',1);r.onupgradeneeded=()=>{r.result.createObjectStore('k');r.result.createObjectStore('a')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
-    const[ks,vs]=await Promise.all([tx('k','readonly',s=>s.getAllKeys()),tx('k','readonly',s=>s.getAll())]); ks.forEach((k,i)=>D.set(k,vs[i])); renew(); kinds();
+    db=await new Promise((ok,no)=>{const r=indexedDB.open('dapter',2);r.onupgradeneeded=()=>{const d=r.result;for(const n of['k','a','h','s'])if(!d.objectStoreNames.contains(n))d.createObjectStore(n)};r.onsuccess=()=>{r.result.onversionchange=()=>r.result.close();ok(r.result)};r.onerror=()=>no(r.error)});
+    const[ks,vs]=await Promise.all([tx('k','readonly',s=>s.getAllKeys()),tx('k','readonly',s=>s.getAll())]); ks.forEach((k,i)=>D.set(k,vs[i])); for(const[n,M]of[['h',HM],['s',SY]]){const[a,b]=await Promise.all([tx(n,'readonly',s=>s.getAllKeys()),tx(n,'readonly',s=>s.getAll())]);a.forEach((k,i)=>M.set(k,b[i]))} renew(); kinds(); startFar();
   }catch{say('Жады ашылмады. Қосымшаны қайта аш')}
   for(const[id,p]of all(v=>v.k==='s'))if(!has(p))save(id,null);
   drawShelf(); setTimeout(fresh,1500);
+  /* дәптер ашық тұрғанда қосымша жабылып қалса, дәл сол бетке қайтып келеді */
+  try{const o=JSON.parse(pref('open')||'null');pref('open','');if(o&&D.get(o.b)?.k==='b'&&!mode&&!nt&&!rec){cur=o.b;mode='book';const s=$('sheet');s.hidden=false;lay(pageOf(Math.max(1,+o.p||1)));look()}}catch{}
 })();
 navigator.serviceWorker?.register('sw.js').catch(()=>{}); navigator.storage?.persist?.().catch(()=>{});
 history.replaceState('base','');history.pushState('on','');
