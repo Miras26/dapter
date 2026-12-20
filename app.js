@@ -273,7 +273,7 @@ function leafEl(id,p,pg){
 const pageOf=n=>{const e=inBook(cur).find(([,p])=>p.pg===n);return leafEl(e?.[0],e?.[1],n)};
 const flap=mk('div','flap'), sh1=mk('div','shade'), sh2=mk('div','shade');
 function lay(l,top){
-  const keep={};pages.querySelectorAll('.leaf').forEach(x=>keep[x.dataset.pg]=x.querySelector('.scr').scrollTop); pages.classList.remove('turning');pages.classList.toggle('two',duo());
+  const keep={};pages.querySelectorAll('.leaf').forEach(x=>keep[x.dataset.pg]=x.querySelector('.scr').scrollTop); pages.classList.remove('turning');pages.classList.toggle('duo',duo());
   leaf=l; if(duo()){const p=+l.dataset.pg,[a,b]=spread(p),m=pageOf(p===a?b:a);l.style.left=p===a?'0':'50%';m.style.left=p===a?'50%':'0';pages.replaceChildren(l,m,sh1,sh2,flap);if(keep[m.dataset.pg])m.querySelector('.scr').scrollTop=keep[m.dataset.pg]}else{l.style.left='';pages.replaceChildren(l,sh1,sh2,flap)}
   drawNums();if(top)l.querySelector('.scr').scrollTop=top;drawMarks();look();
 }
@@ -845,7 +845,7 @@ gridEl.addEventListener('pointermove',e=>{if(gc&&!car&&Math.hypot(e.clientX-gc.x
 $('copy').onclick=()=>{$('cp').hidden=false;look()};
 $('cpOut').onclick=async()=>{
   const b=$('cpOut').lastElementChild,was=b.textContent; b.textContent='Дайындалып жатыр…'; flush(); const url64=x=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(x)});
-  try{const parts=['{"dapter":18,"k":',JSON.stringify([...D]),',"a":{'];let f=true;for(const[,p]of D)for(const v of p.v||[]){const x=await tx('a','readonly',s=>s.get(v.id));if(x){parts.push((f?'':',')+JSON.stringify(v.id)+':'+JSON.stringify(await url64(x)));f=false}}parts.push('}}');
+  try{const parts=['{"dapter":19,"k":',JSON.stringify([...D]),',"a":{'];let f=true;for(const[,p]of D)for(const v of p.v||[]){const x=await tx('a','readonly',s=>s.get(v.id));if(x){parts.push((f?'':',')+JSON.stringify(v.id)+':'+JSON.stringify(await url64(x)));f=false}}parts.push('}}');
     const a=mk('a');a.href=URL.createObjectURL(new Blob(parts,{type:'application/json'}));a.download='note '+dayKey(Date.now())+'.json';B.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);say('Сақталды')}
   catch{say('Көшірме шықпады')} b.textContent=was;
 };
@@ -989,7 +989,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(rec)sto
 addEventListener('pagehide',()=>{commit();flush()});
 
 /* ---- Жаңарту: ашқанда не қайта кіргенде жаңа нұсқа болса, өзі ауысады ---- */
-const VER='18';
+const VER='19';
 async function fresh(){if(mode||rec||nt||open('cp')||open('toc')||shelf.querySelector('.edit')||!$('find').hidden||!navigator.onLine)return;try{const v=(await(await fetch('v.txt',{cache:'no-store'})).text()).trim();if(v&&v!==VER&&!mode&&!rec&&pref('tried')!==v){pref('tried',v);flush();await wait(400);location.reload()}}catch{}}
 
 /* ---- Іске қосу ---- */

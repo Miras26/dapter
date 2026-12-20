@@ -199,8 +199,8 @@ body:not(.inbook) #zones{justify-content:flex-end;padding-right:calc(var(--pad) 
 .name.pic{font-weight:600;text-shadow:0 0 calc(var(--bw)*.09) rgba(0,0,0,.55),0 1px 2px rgba(0,0,0,.45)}
 
 /* екі бет қатар */
-.two .leaf{right:auto;width:50%}.two{--cw:min(50vw - 56px,600px)}.two::after{content:"";position:absolute;left:calc(50% - 46px);width:92px;top:0;bottom:0;background:linear-gradient(90deg,#14141e00,#14141e14 48%,#14141e1f 50%,#14141e14 52%,#14141e00);pointer-events:none}
-.two .leaf{border-radius:0}.two.turning .leaf{will-change:clip-path,transform}.two::after{z-index:3}.over{z-index:4}.turning{user-select:none}
+.duo .leaf{right:auto;width:50%}.duo{--cw:min(50vw - 56px,600px)}.duo::after{content:"";position:absolute;left:calc(50% - 46px);width:92px;top:0;bottom:0;background:linear-gradient(90deg,#14141e00,#14141e14 48%,#14141e1f 50%,#14141e14 52%,#14141e00);pointer-events:none}
+.duo .leaf{border-radius:0}.duo.turning .leaf{will-change:clip-path,transform}.duo::after{z-index:3}.over{z-index:4}.turning{user-select:none}
 #fc{position:absolute;left:calc(var(--pad) - 10px);top:14px;z-index:5;color:#a9a8b0}#fc svg{width:21px;height:21px}#fc .a{opacity:.45}#fc.on{color:var(--ink)}#fc.on .a{opacity:.25}#fc.on .b{stroke-width:2.4}
 #bar s{display:block;border-radius:50%;background:var(--ink)}
 /* дауыс */
@@ -222,4 +222,4 @@ body:not(.inbook) #zones{justify-content:flex-end;padding-right:calc(var(--pad) 
 #chp .kin{margin-bottom:10px}#chp .kin button{font-weight:600}#chp .ty svg{margin:auto;display:block}
 .crow{display:flex;gap:2px;justify-content:safe center;overflow-x:auto;scrollbar-width:none;margin:-8px calc(var(--pad)*-1) 10px;padding:0 var(--pad)}.crow button{flex:none;height:34px;padding:0 8px;font-size:14px;font-weight:600}.crow .cp{font-weight:400;color:#a9a8b0}.crow .cp.on{color:var(--ink)}
 /* тактіні көшіру */
-.ed .tab td.pick{background:rgba(180,245,0,.3)}.ghost{opacity:.4}
+.ed .tab td.pick{background-color:rgba(180,245,0,.3)}.ghost{opacity:.4}
