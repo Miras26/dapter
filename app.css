@@ -159,8 +159,8 @@ body:not(.inbook) #zones{justify-content:flex-end;padding-right:calc(var(--pad) 
 .al:first-child:has(>br:only-child)::before,.al.now:has(>br:only-child)::before{content:'Аккорд';position:absolute;color:#b9b8bf;font-weight:400;pointer-events:none}
 .al:first-child+div:last-child:has(>br:only-child)::before{content:'Мәтін';position:absolute;color:#8c8b92;pointer-events:none}
 .cmk{position:absolute;height:20px;border-radius:6px;background:rgba(23,22,26,.13);pointer-events:none}
-#cw{position:fixed;z-index:12;width:172px;padding:8px 10px 10px;background:#fff;border-radius:20px;corner-shape:squircle;box-shadow:0 8px 30px rgba(20,20,30,.18);display:grid;grid-template-columns:1fr auto;align-items:center;animation:in .15s}
-#cw b{font-size:16px;font-weight:600;padding-left:4px}#cw button{height:36px;padding:0 4px;font-size:13px;color:#77767d}#cw .dg{grid-column:span 2;display:grid;place-items:center;min-height:60px}#cw p{margin:0;font-size:13px;color:var(--soft);text-align:center}
+#cw{position:fixed;z-index:12;width:186px;padding:6px 10px 10px;background:#fff;border-radius:20px;corner-shape:squircle;box-shadow:0 8px 30px rgba(20,20,30,.18);animation:in .15s}
+#cw .h{display:flex;align-items:center}#cw b{font-size:16px;font-weight:600;padding-left:4px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#cw button{height:36px;padding:0 4px;font-size:13px;color:#77767d}#cw .dg{display:grid;place-items:center;min-height:60px}#cw p{margin:0;font-size:13px;color:var(--soft);text-align:center}
 #chp .dg svg,#cw .dg svg{width:100%;height:132px;stroke:#8f8e95;stroke-width:1}#cw .d{fill:var(--ink);stroke:none}#cw .o{fill:#fff;stroke:none}#cw .wk{fill:#fff;stroke:#b9b8bf}#cw .bk{fill:#3a393e;stroke:none}#cw text{fill:var(--soft);stroke:none;font-size:11px}
 /* мазмұн */
 #toc{z-index:6;animation:in .2s}#toc header>span:last-child{display:flex}#tocEd svg{width:21px;height:21px}
@@ -169,11 +169,11 @@ body:not(.inbook) #zones{justify-content:flex-end;padding-right:calc(var(--pad) 
 #chp svg{width:20px;height:20px;stroke-width:1.4}#chp .top{display:flex;align-items:center;justify-content:space-between;height:44px}
 #chp .top button{min-width:38px;height:44px;display:grid;place-items:center;color:#77767d;font-size:14px}#chp .top .bin{color:var(--red)}#chp .top [data-k=ok],#chp .top .ak{color:var(--ink)}#chp .top .ak{min-width:74px}
 #chp .tr{display:flex;align-items:center}#chp em{font-style:normal;font-size:14px;color:#77767d}
-#chp .rt,#chp .ty{display:grid;gap:5px}#chp .rt{grid-template-columns:repeat(6,1fr)}#chp .ty{grid-template-columns:1fr 1fr;grid-auto-rows:33px;flex:1.1}
+#chp .rt,#chp .ty{display:grid;gap:5px}#chp .rt{grid-template-columns:repeat(6,1fr)}#chp .ty{grid-template-columns:1fr 1fr;grid-auto-rows:1fr;flex:1.1}
 #chp .rt button{height:38px}#chp .rt button,#chp .ty button{background:#fff;border-radius:12px;corner-shape:squircle;font-size:15px;touch-action:manipulation}#chp .ty button{font-size:14px}
 #chp .rt .on,#chp .ty .on{background:var(--ink);color:#fff}
-#chp .bt{display:flex;gap:8px;margin-top:7px;height:147px}#chp .dg{flex:1;display:grid;place-items:center}#chp .dg p{margin:0;color:var(--soft)}
-#chp .dg svg{width:100%;height:147px;stroke:#8f8e95;stroke-width:1}#chp .dg .d{fill:var(--ink);stroke:none}#chp .dg .o{fill:#fff;stroke:none}#chp .dg .wk{fill:#fff;stroke:#b9b8bf}#chp .dg .bk{fill:#3a393e;stroke:none}#chp .dg text{fill:var(--soft);stroke:none;font-size:11px}
+#chp .bt{display:flex;gap:8px;margin-top:7px;height:124px}#chp .dg{flex:1;display:grid;place-items:center}#chp .dg p{margin:0;color:var(--soft)}
+#chp .dg svg{width:100%;height:118px;stroke:#8f8e95;stroke-width:1}#chp .dg .d{fill:var(--ink);stroke:none}#chp .dg .o{fill:#fff;stroke:none}#chp .dg .wk{fill:#fff;stroke:#b9b8bf}#chp .dg .bk{fill:#3a393e;stroke:none}#chp .dg text{fill:var(--soft);stroke:none;font-size:11px}
 
 /* қалам мен дауыс */
 #pen{position:fixed;right:calc(var(--pad) - 17px);bottom:calc(32px + var(--sb));width:56px;height:56px;display:grid;place-items:center;touch-action:none;transition:color .25s,transform .35s cubic-bezier(.2,1.4,.4,1),opacity .15s;z-index:10}
@@ -214,3 +214,12 @@ body:not(.inbook) #zones{justify-content:flex-end;padding-right:calc(var(--pad) 
 #ncol{position:absolute;right:calc(var(--pad) + 36px);top:28px}#ncol i{width:22px;height:22px;border-radius:9px;corner-shape:squircle;box-shadow:inset 0 0 0 1px rgba(20,20,30,.12)}
 .body .st{--s:38vw}.rz{position:absolute;right:0;bottom:0;width:30px;height:30px;touch-action:none}.rz::after{content:"";position:absolute;right:7px;bottom:7px;width:8px;height:8px;border-right:1.6px solid rgba(20,20,30,.3);border-bottom:1.6px solid rgba(20,20,30,.3);border-radius:0 0 3px 0}
 .tools .pic svg{width:22px;height:22px}
+
+/* аккорд: орындары, өз суреті, қатары */
+#cw button{min-width:32px;display:grid;place-items:center}#cw button svg{width:19px;height:19px;stroke-width:1.4}#cw button *{pointer-events:none}#cw .ok{min-width:38px}#cw .ok svg{width:27px;height:27px;color:#b4f500;stroke-width:3.2}#cw .bin{color:var(--red)}
+#cw.big{width:270px}#cw.big .dg svg{height:214px;touch-action:none}#cw .dg,#chp .dg{position:relative;touch-action:none;overflow:hidden}
+.dots{display:flex;gap:5px;justify-content:center;position:absolute;left:0;right:0;bottom:-1px}.dots u{width:4px;height:4px;border-radius:50%;background:#c9c8ce}.dots .on{background:var(--ink)}#cw .dg{padding-bottom:6px}
+#chp .kin{margin-bottom:10px}#chp .kin button{font-weight:600}#chp .ty svg{margin:auto;display:block}
+.crow{display:flex;gap:2px;justify-content:safe center;overflow-x:auto;scrollbar-width:none;margin:-8px calc(var(--pad)*-1) 10px;padding:0 var(--pad)}.crow button{flex:none;height:34px;padding:0 8px;font-size:14px;font-weight:600}.crow .cp{font-weight:400;color:#a9a8b0}.crow .cp.on{color:var(--ink)}
+/* тактіні көшіру */
+.ed .tab td.pick{background:rgba(180,245,0,.3)}.ghost{opacity:.4}
