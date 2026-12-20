@@ -980,7 +980,7 @@ gridEl.addEventListener('pointermove',e=>{if(gc&&!car&&Math.hypot(e.clientX-gc.x
 $('copy').onclick=()=>{$('cp').hidden=false;look()};
 $('cpOut').onclick=async()=>{
   const b=$('cpOut').lastElementChild,was=b.textContent; b.textContent='Дайындалып жатыр…'; flush(); const url64=x=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(x)});
-  try{const parts=['{"dapter":33,"k":',JSON.stringify([...D]),',"a":{'];let f=true;for(const[,p]of D)for(const v of blobs(p)){const x=await tx('a','readonly',s=>s.get(v.id));if(x){parts.push((f?'':',')+JSON.stringify(v.id)+':'+JSON.stringify(await url64(x)));f=false}}parts.push('}}');
+  try{const parts=['{"dapter":34,"k":',JSON.stringify([...D]),',"a":{'];let f=true;for(const[,p]of D)for(const v of blobs(p)){const x=await tx('a','readonly',s=>s.get(v.id));if(x){parts.push((f?'':',')+JSON.stringify(v.id)+':'+JSON.stringify(await url64(x)));f=false}}parts.push('}}');
     const a=mk('a');a.href=URL.createObjectURL(new Blob(parts,{type:'application/json'}));a.download='note '+dayKey(Date.now())+'.json';B.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);say('Сақталды')}
   catch{say('Көшірме шықпады')} b.textContent=was;
 };
@@ -1134,7 +1134,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(rec)sto
 addEventListener('pagehide',()=>{commit();flush()});
 
 /* ---- Жаңарту: ашқанда не қайта кіргенде жаңа нұсқа болса, өзі ауысады ---- */
-const VER='33';
+const VER='34';
 const idle=()=>!(mode||rec||nt||open('cp')||open('toc')||shelf.querySelector('.edit')||!$('find').hidden);
 /* жаңа нұсқа артта жүктеліп болған соң, басты бетте тұрғанда ауысады */
 let newer=false; const SW=navigator.serviceWorker, hadSW=!!SW?.controller; SW?.addEventListener('controllerchange',()=>{if(hadSW){newer=true;fresh()}});
