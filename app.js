@@ -134,7 +134,7 @@ function drawShelf(){
   if(shelf.querySelector('.edit'))return; shelf.innerHTML='';
   for(const[id,v]of[...books(),['new']]){
     const s=mk('div','slot'+(id==='new'?' new':'')); s.dataset.id=id; const o=id==='new'?newObj():bookObj(v.cover,v.name,id); o.setAttribute('role','button'); o.tabIndex=0; o.setAttribute('aria-label',id==='new'?'Жаңа дәптер':(v.name||'Атсыз')+' дәптерін ашу'); s.append(o);
-    if(id!=='new'){const t=mk('div','tools');t.innerHTML=(v.kd?'':`<button class="ic bin" aria-label="Дәптерді өшіру">${BIN}</button>`)+(PIC[v.kd]?`<i data-i="-1" class="${v.cover<0?'on':''}"><svg viewBox="0 0 24 24"><clipPath id="sw"><path d="${sq(0,0,24,24,12)}"/></clipPath><image clip-path="url(#sw)" href="cov-${v.kd}.webp" width="24" height="24" preserveAspectRatio="xMidYMid slice"/></svg></i>`:'')+COV.map((c,i)=>`<i data-i="${i}" class="${i===v.cover?'on':''}"><svg viewBox="0 0 24 24"><path d="${sq(0,0,24,24,12)}" fill="${c.c}"/></svg></i>`).join('')+'<button class="ic ok" aria-label="Болды"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></button>';s.append(t)}
+    if(id!=='new'){const t=mk('div','tools');t.innerHTML=(v.kd?'':`<button class="ic bin" aria-label="Дәптерді өшіру">${BIN}</button>`)+(PIC[v.kd]?`<i data-i="-1" class="${v.cover<0?'on':''}"><svg viewBox="0 0 24 24"><clipPath id="sw-${v.kd}"><path d="${sq(0,0,24,24,12)}"/></clipPath><image clip-path="url(#sw-${v.kd})" href="cov-${v.kd}.webp" width="24" height="24" preserveAspectRatio="xMidYMid slice"/></svg></i>`:'')+COV.map((c,i)=>`<i data-i="${i}" class="${i===v.cover?'on':''}"><svg viewBox="0 0 24 24"><path d="${sq(0,0,24,24,12)}" fill="${c.c}"/></svg></i>`).join('')+'<button class="ic ok" aria-label="Болды"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></button>';s.append(t)}
     shelf.append(s);
   }
   drawTray();
@@ -704,7 +704,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(rec)sto
 addEventListener('pagehide',()=>{commit();flush()});
 
 /* ---- Жаңарту: ашқанда не қайта кіргенде жаңа нұсқа болса, өзі ауысады ---- */
-const VER='11';
+const VER='12';
 async function fresh(){if(mode||rec||nt||open('cp')||shelf.querySelector('.edit')||!$('find').hidden||!navigator.onLine)return;try{const v=(await(await fetch('v.txt',{cache:'no-store'})).text()).trim();if(v&&v!==VER&&!mode&&!rec&&pref('tried')!==v){pref('tried',v);flush();await wait(400);location.reload()}}catch{}}
 
 /* ---- Іске қосу ---- */
