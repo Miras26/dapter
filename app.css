@@ -85,7 +85,7 @@ header{height:88px;padding:28px calc(var(--pad) - 10px) 0 var(--pad);display:fle
 .ed .tab td[contenteditable]{padding:0;text-align:center;vertical-align:middle;font-size:12px;line-height:24px;font-weight:600;letter-spacing:-.03em;white-space:nowrap;overflow-wrap:normal;font-variant-numeric:tabular-nums;user-select:none;-webkit-user-select:none}
 .ed .tab td[contenteditable]:has(br){background:linear-gradient(#b4b3ba,#b4b3ba) 0 50%/100% 1px no-repeat}
 .ed .tab td.two{font-size:10.5px;letter-spacing:-.05em}
-.ed .tab td.cur{background:var(--ink)!important;color:#fff;border-radius:7px;corner-shape:squircle}
+.ed .tab td.cur{background-color:rgba(23,22,26,.13);border-radius:7px;corner-shape:squircle}
 .draw{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;stroke:none}
 .brushing .leaf *{touch-action:none}.brushing .body{cursor:crosshair}.brushing .st{pointer-events:none}
 .shade,.flap{pointer-events:none;display:none}.turning .shade,.turning .flap{display:block}
@@ -144,7 +144,7 @@ body:not(.inbook) #zones{justify-content:flex-end;padding-right:calc(var(--pad) 
 #pad{position:fixed;left:0;right:0;bottom:0;background:var(--g);padding:0 max(10px,50% - 240px) calc(8px + var(--sb));z-index:11;animation:in .15s}
 #pad .top{display:flex;justify-content:space-between;height:42px}#pad .top button{width:44px;height:42px;display:grid;place-items:center;color:#77767d}#pad .top .bin{color:var(--red)}#pad .top [data-k=ok]{color:var(--ink)}
 #pad svg{width:20px;height:20px;stroke-width:1.4}
-#pad .keys{display:grid;grid-template-columns:repeat(9,1fr);gap:5px 4px}#pad .keys .w{grid-column:span 2}#pad .keys .ar{background:#e9e9ec}
+#pad .keys{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}#pad .keys .w{grid-column:span 2}#pad .keys .ar{background:#e9e9ec}
 #pad .keys button{height:42px;display:grid;place-items:center;background:#fff;border-radius:13px;corner-shape:squircle;font-size:16px;font-variant-numeric:tabular-nums;touch-action:manipulation}#pad .keys button:active{background:#e3e3e6}
 .padded .scr{bottom:calc(238px + var(--sb))}
 
