@@ -52,7 +52,7 @@
   <div id="tocs"></div>
 </section>
 
-<section id="note" hidden><button class="ic" id="ncol" aria-label="Түсін ауыстыру"><i></i></button><button class="ic bin" id="nbin" aria-label="Стикерді өшіру"></button><div class="st big"></div></section>
+<section id="note" hidden><button class="ic" id="ntx" aria-label="Стикердің мәтінін бетке түсіру" hidden><svg viewBox="0 0 24 24"><path d="M4.500 5h15M4.500 9h15M12 12.500V20M8.500 16.800 12 20.200l3.500-3.400"/></svg></button><button class="ic" id="ncol" aria-label="Түсін ауыстыру"><i></i></button><button class="ic bin" id="nbin" aria-label="Стикерді өшіру"></button><div class="st big"></div></section>
 
 <div id="zones" hidden><span class="bin" id="zbin"></span><span id="zoff"><svg viewBox="0 0 24 24"><path d="M5 5h14v9l-5 5H5zM19 14h-5v5"/></svg></span></div>
 <div id="toast" hidden><span></span><button>Қайтару</button></div>
@@ -62,6 +62,8 @@
 <div id="cws"></div>
 <input type="file" id="cimg" accept="image/*" hidden>
 <input type="file" id="pimg" accept="image/*" multiple hidden>
+<input type="file" id="paud" accept="audio/*" hidden>
+<section id="show" hidden><img alt=""><button class="ic x" aria-label="Жабу"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></section>
 
 <section id="rec" hidden>
   <svg id="shutlock" viewBox="0 0 24 24"><path d="M8 11V8a4 4 0 0 1 8 0v3"/><rect x="5.5" y="11" width="13" height="9" rx="2.6"/></svg>

@@ -80,9 +80,9 @@ function clean(v){
   const S=x=>String(x??''),N=x=>+x||0,Z=s=>/^\w{1,12}$/.test(s.z||'')?{z:s.z}:{},V=(Array.isArray(v.v)?v.v:[]).filter(x=>/^\w+$/.test(x?.id)).map(x=>({id:x.id,name:S(x.name),sec:N(x.sec),bars:(x.bars||[]).map(N)}));
   if(v.k==='b')return{k:'b',c:N(v.c),name:S(v.name),...(IMG.test(v.img||'')?{img:v.img}:{}),cover:N(v.cover)<0?-1:N(v.cover)%COV.length,at:N(v.at)||1,...(KD[v.kd]?{kd:v.kd}:{})};
   if(v.k==='c'){return{k:'c',c:0,own:FRS(v.own),pos:FRS(v.pos)}}
-  const p={c:N(v.c),t:S(v.t),h:scrubText(S(htm(v))),v:V,...(Array.isArray(v.d)?{d:v.d.map(s=>({c:N(s.c),w:N(s.w),p:(s.p||[]).map(N),...Z(s)}))}:{})};
+  const p={c:N(v.c),t:S(v.t),h:scrubText(S(htm(v))),v:V,...(Array.isArray(v.d)?{d:v.d.map(s=>({c:N(s.c),w:N(s.w),...(s.f?{f:1}:{}),p:(s.p||[]).map(N),...Z(s)}))}:{})};
   if(v.k==='s')return{k:'s',...p,...(/^\w{1,40}$/.test(v.im||'')?{im:v.im,ar:N(v.ar)||1}:{}),col:N(v.col),r:N(v.r),...(v.on?{on:S(v.on),x:N(v.x),y:N(v.y),...Z(v)}:{}),...(v.w?{w:N(v.w)}:{})};
-  return{...p,nb:S(v.nb),pg:Math.max(1,N(v.pg)),ttl:S(v.ttl)||S(v.m?.t),...(v.e?{e:1}:{}),...(v.cp?{cp:Math.min(7,N(v.cp))}:{}),...(PN(v.pn).length?{pn:PN(v.pn)}:{})};
+  return{...p,nb:S(v.nb),pg:Math.max(1,N(v.pg)),ttl:S(v.ttl)||S(v.m?.t),...(v.e?{e:1}:{}),...(v.cp?{cp:Math.min(7,N(v.cp))}:{}),...(PN(v.pn).length?{pn:PN(v.pn)}:{}),...(v.co?{co:1}:{})};
 }
 
 /* ---- Жіберу ---- */
