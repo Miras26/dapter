@@ -51,7 +51,7 @@ function save(id,v,far){v?D.set(id,v):D.delete(id);dirty.set(id,v||null);if(acc&
 addEventListener('pagehide',flush);
 const all=f=>[...D].filter(([,v])=>f(v)).sort((a,b)=>a[1].c-b[1].c);
 /* жеті тұрақты дәптер: аты, түсі, өз құралдары. Өшірілмейді */
-const KD={diary:['Күнделік',0,'ind cen m font'],konspekt:['Конспект',1,'ind cen b m brush font color table fold'],tab:['Табулатура',5,'ind cen m font tab'],song:['Әндер',2,'ind cen m font chord mic'],music:['Музыка',3,'ind cen m font mic'],standup:['Стендап',4,'ind cen b m font fold'],draft:['Черновик',6,'ind cen b m brush font color table fold']}, KI=Object.keys(KD);
+const KD={diary:['Күнделік',0,'ind cen m font'],konspekt:['Конспект',1,'ind cen b m mic brush font color table fold'],tab:['Табулатура',5,'ind cen m font tab'],song:['Әндер',2,'ind cen m font chord mic'],music:['Музыка',3,'ind cen m font mic'],standup:['Стендап',4,'ind cen b m font fold'],draft:['Черновик',6,'ind cen b m mic brush font color table fold']}, KI=Object.keys(KD);
 const KC=k=>PIC[k]?-1:KD[k][1], kindOf=n=>D.get(n)?.kd, rank=b=>{const i=KI.indexOf(b.kd);return i<0?99:i};
 const books=()=>all(v=>v.k==='b').sort((a,b)=>rank(a[1])-rank(b[1])), inBook=n=>all(v=>!v.k&&v.nb===n).sort((a,b)=>a[1].pg-b[1].pg);
 const loose=()=>all(v=>v.k==='s'&&!v.on).reverse(), stuck=id=>id?all(v=>v.k==='s'&&v.on===id):[];
@@ -392,16 +392,23 @@ function seen(){
 }
 const FN=['жай','қолжазба','италик'], CN=['қара','күрең қызыл','сұр'];
 /* түймелер басылып жатқанда ауысып кетпесін: элементтің өзі қалады, іші ғана жаңарады */
-/* әр дәптердің құралдары: ортадағы негізгілері | шеврон астындағылары. Оң шетте шеврон мен птичка */
-const ORD={diary:'m font ind cen',standup:'b m font fold ind cen',music:'mic m font ind cen',tab:'tab m font ind cen',song:'chord mic m font ind cen',konspekt:'b m font table fold|color ind cen brush',draft:'brush b m font color|ind cen table fold',own:'b m font ins brush|color ind cen',note:'b m font color brush|ind cen',cell:'rp cp b m|rm cm font color',ins:'back table tab chord',ink:'color bw er'};
+/* Құралдардың орны (Мирастың сызбасы): сол шетте шеврон, оң шетте птичка, арасында алты тұрақты орын.
+   Абзац: отступ, ортасы, бөлік; әріп: қалың, маркер; сосын микрофон. Астында: кесте, әріп пішіні, түс, кисть.
+   Үстіңгі орны бос болса, астындағысы соған көтеріледі; бәрі бір қатарға сыйса, шеврон керек емес */
+const TOP={ind:2,cen:3,fold:4,tab:4,chord:4,ins:4,b:5,m:6,mic:7}, LOW={table:2,font:5,color:6,brush:7};
+const CELL=[{rp:2,cp:3,b:5,m:6},{rm:2,cm:3,font:5,color:6,tdel:8}];
 let barMore=false;
+function slots(L){
+  const a={},z={},used=new Set(); for(const t of L)if(TOP[t]){a[t]=TOP[t];used.add(TOP[t])}
+  let R=L.filter(t=>LOW[t]).filter(t=>used.has(LOW[t])||(a[t]=LOW[t],used.add(LOW[t]),false)); const free=[7,4,6,5,3,2].filter(n=>!used.has(n));
+  if(R.length<=free.length)R.forEach((t,i)=>a[t]=free[i]);else for(const t of R)z[t]=LOW[t]; return[a,z];
+}
 function foldBar(h){
-  const t=mk('div');t.innerHTML=h;const g=a=>t.querySelector(`[data-a="${a}"]`),key=br?'ink':barMode==='ins'&&!inCell()?'ins':inCell()?'cell':nt?'note':kindOf(cur)||'own',[A,Z]=(ORD[key]||ORD.own).split('|').map(x=>x.split(' ').filter(g)),out=[];
-  /* 16 бағандық тор, әр түйме екі баған. Орта топ экранның дәл ортасында тұрады */
-  const put=(el,c,row=1)=>{if(el){el.style.gridArea=`${row}/${c}/${row+1}/${c+2}`;out.push(el)}}, mid=(L,row)=>{const c=row===1&&Z?Math.min(9-L.length,13-L.length*2):9-L.length;L.forEach((a,i)=>put(g(a),c+i*2,row))};
-  put(g('undo'),1); put(g('redo'),3); mid(A,1);
-  if(Z){const c=mk('div');c.innerHTML=btn('more',ic('M7 10l5 5 5-5'),barMore?'Құралдарды жию':'Тағы құралдар',barMore);put(c.firstChild,13)} put(g('ok'),15);
-  if(Z){mid(Z,2);put(g('tdel'),15,2)} t.replaceChildren(...out); $('bar').classList.toggle('more',!!Z&&barMore); return t;
+  const t=mk('div');t.innerHTML=h;const g=a=>t.querySelector(`[data-a="${a}"]`),out=[],put=(el,n,row=1)=>{if(el){el.style.gridArea=`${row}/${n*2-1}/${row+1}/${n*2+1}`;out.push(el)}}; let Z={};
+  if(br||barMode==='ins'&&!inCell()){put(g('undo'),1);put(g('redo'),2);const L=(br?'color bw er':'back table tab chord').split(' ');L.forEach((a,i)=>{const el=g(a),c=9-L.length+i*2;if(el){el.style.gridArea=`1/${c}/2/${c+2}`;out.push(el)}})}
+  else{let A;[A,Z]=inCell()?CELL:slots([...t.children].map(b=>b.dataset.a));const go=(M,row)=>Object.entries(M).sort((a,b)=>a[1]-b[1]).forEach(([a,n])=>put(g(a),n,row)),more=Object.keys(Z).length>0;
+    if(more){const c=mk('div');c.innerHTML=btn('more',ic('M7 10l5 5 5-5'),barMore?'Құралдарды жию':'Тағы құралдар',barMore);put(c.firstChild,1)} go(A,1);put(g('ok'),8);go(Z,2);$('bar').classList.toggle('more',more&&barMore);t.replaceChildren(...out);return t}
+  put(g('ok'),8);$('bar').classList.remove('more');t.replaceChildren(...out);return t;
 }
 function fillBar(h){const t=foldBar(h);const B2=$('bar'),a=[...B2.children],b=[...t.children];if(a.length===b.length&&a.every((x,i)=>x.dataset.a===b[i].dataset.a))a.forEach((x,i)=>{x.className=b[i].className;x.style.cssText=b[i].style.cssText;x.setAttribute('aria-label',b[i].getAttribute('aria-label'));if(x.innerHTML!==b[i].innerHTML)x.innerHTML=b[i].innerHTML});else B2.replaceChildren(...b)}
 function drawBar(){
@@ -918,7 +925,7 @@ gridEl.addEventListener('pointermove',e=>{if(gc&&!car&&Math.hypot(e.clientX-gc.x
 $('copy').onclick=()=>{$('cp').hidden=false;look()};
 $('cpOut').onclick=async()=>{
   const b=$('cpOut').lastElementChild,was=b.textContent; b.textContent='Дайындалып жатыр…'; flush(); const url64=x=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(x)});
-  try{const parts=['{"dapter":30,"k":',JSON.stringify([...D]),',"a":{'];let f=true;for(const[,p]of D)for(const v of p.v||[]){const x=await tx('a','readonly',s=>s.get(v.id));if(x){parts.push((f?'':',')+JSON.stringify(v.id)+':'+JSON.stringify(await url64(x)));f=false}}parts.push('}}');
+  try{const parts=['{"dapter":31,"k":',JSON.stringify([...D]),',"a":{'];let f=true;for(const[,p]of D)for(const v of p.v||[]){const x=await tx('a','readonly',s=>s.get(v.id));if(x){parts.push((f?'':',')+JSON.stringify(v.id)+':'+JSON.stringify(await url64(x)));f=false}}parts.push('}}');
     const a=mk('a');a.href=URL.createObjectURL(new Blob(parts,{type:'application/json'}));a.download='note '+dayKey(Date.now())+'.json';B.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);say('Сақталды')}
   catch{say('Көшірме шықпады')} b.textContent=was;
 };
@@ -1060,7 +1067,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(rec)sto
 addEventListener('pagehide',()=>{commit();flush()});
 
 /* ---- Жаңарту: ашқанда не қайта кіргенде жаңа нұсқа болса, өзі ауысады ---- */
-const VER='30';
+const VER='31';
 const idle=()=>!(mode||rec||nt||open('cp')||open('toc')||shelf.querySelector('.edit')||!$('find').hidden);
 /* жаңа нұсқа артта жүктеліп болған соң, басты бетте тұрғанда ауысады */
 let newer=false; const SW=navigator.serviceWorker, hadSW=!!SW?.controller; SW?.addEventListener('controllerchange',()=>{if(hadSW){newer=true;fresh()}});
