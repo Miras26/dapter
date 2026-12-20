@@ -76,7 +76,8 @@ function renew(){
 }
 
 function kinds(){for(const k of KI){const B=books();if(B.some(b=>b[1].kd===k))continue;const b=B.find(b=>!b[1].kd&&b[1].name?.trim()===KD[k][0]);b?save(b[0],{...b[1],kd:k,cover:KC(k)}):save(newId(),{k:'b',c:Date.now(),name:KD[k][0],cover:KC(k),kd:k})}
-  if((D.get('meta')?.ver||0)<7){for(const[id,b]of books())if(PIC[b.kd]&&b.cover>=0)save(id,{...b,cover:-1});save('meta',{k:'m',c:0,ver:7})}}
+  if((D.get('meta')?.ver||0)<7){for(const[id,b]of books())if(PIC[b.kd]&&b.cover>=0)save(id,{...b,cover:-1});save('meta',{k:'m',c:0,ver:7})}
+  if(D.get('meta').ver<8){all(v=>/<table class="tab"/.test(v.h||'')).forEach(([id,p])=>save(id,{...p,h:scrubText(untab(p.h))}));save('meta',{k:'m',c:0,ver:8})}}
 const tilt=()=>+(Math.random()*7-3.5).toFixed(1);
 /* беттің ішінде тек өзіміз білетін безендіру қалады */
 function scrub(root){
@@ -88,7 +89,7 @@ function scrub(root){
     const f=/caveat/i.test(s.fontFamily)?'Caveat':/onest/i.test(s.fontFamily)?'Onest':''; if(f)st.push('font-family:'+f);
     if(/^(bold|normal|[4-7]00)$/.test(s.fontWeight))st.push('font-weight:'+s.fontWeight); if(/^(italic|normal)$/.test(s.fontStyle))st.push('font-style:'+s.fontStyle);
     if(t==='div'&&/^(24|48)px$/.test(s.paddingLeft))st.push('padding-left:'+s.paddingLeft);
-    const k=t==='font'?'span':t==='p'?'div':t, x=t==='table'&&n.classList.contains('tab')?' class="tab"':''; if(k==='span'&&!st.length)return kids; return`<${k}${x}${st.length?` style="${st.join(';')}"`:''}>${kids}</${k}>`};
+    const k=t==='font'?'span':t==='p'?'div':t, x=t==='table'&&n.classList.contains('tab')?' class="tab"':t==='td'&&n.classList.contains('bar')?' class="bar"':''; if(k==='span'&&!st.length)return kids; return`<${k}${x}${st.length?` style="${st.join(';')}"`:''}>${kids}</${k}>`};
   return[...root.childNodes].map(out).join('');
 }
 const scrubText=h=>scrub(new DOMParser().parseFromString('<body>'+h,'text/html').body);
@@ -96,7 +97,9 @@ const scrubText=h=>scrub(new DOMParser().parseFromString('<body>'+h,'text/html')
 /* бұрынғы нұсқадан: бет атауы бірінші жолға, табтың аккорды мен сөзі жеке жолға шығады */
 function untab(h){
   if(!/class="?tab/.test(h))return h; const b=new DOMParser().parseFromString('<body>'+h,'text/html').body;
-  for(const t of b.querySelectorAll('table.tab'))[...t.rows].forEach((r,i,R)=>{if(r.cells.length===16)return;const x=[...r.cells].map(c=>c.textContent.trim()).filter(Boolean).join('   ');if(x){const d=b.ownerDocument.createElement('div');d.textContent=x;i?t.after(d):t.before(d)}r.remove()});
+  for(const t of b.querySelectorAll('table.tab'))[...t.rows].forEach((r,i,R)=>{if(r.cells.length>=8)return;const x=[...r.cells].map(c=>c.textContent.trim()).filter(Boolean).join('   ');if(x){const d=b.ownerDocument.createElement('div');d.textContent=x;i?t.after(d):t.before(d)}r.remove()});
+  /* ескі 16 бағандық таб екі 8 бағандыққа бөлінеді */
+  for(const t of b.querySelectorAll('table.tab')){const R=[...t.rows];if(R[0]?.cells.length!==16)continue;const v=R.map(r=>[...r.cells].map(c=>c.textContent.trim())),half=a=>'<table class="tab"><tbody>'+v.map(r=>'<tr>'+r.slice(a,a+8).map(x=>`<td>${esc(x)||'<br>'}</td>`).join('')+'</tr>').join('')+'</tbody></table>';t.outerHTML=half(0)+(v.some(r=>r.slice(8).some(Boolean))?half(8):'')}
   return b.innerHTML;
 }
 function tidy(p){const{ttl,...q}=p;let h=scrubText(untab(htm(p))),t=p.t||'';if(ttl?.trim()){h='<div><span style="font-weight:bold">'+esc(ttl.trim())+'</span></div>'+h;t=ttl.trim()+'\n'+t}return{...q,h,t}}
@@ -115,6 +118,7 @@ function look(){
   $('bar').hidden=!bar;pages.classList.toggle('typing',!$('bar').hidden); B.classList.toggle('barred',bar); if(bar)drawBar(); else barMode='text';
   B.classList.toggle('padded',!!(pd||cd)); B.classList.toggle('chords',!!cd); $('chp').hidden=!cd; $('pad').hidden=!pd; B.classList.toggle('inbook',!!mode);
   $('foot').hidden=!!(t||br||car||pd||cd||a?.matches?.('#sheet textarea,#sheet .ed')); $('more').hidden=!(mode&&leaf&&+leaf.dataset.pg===lastPg(cur)); $('mk').hidden=!!D.get(leaf?.dataset.id)?.m;
+  if(mode&&leaf&&!turn&&Math.max(lastPg(cur),+leaf.dataset.pg,1)!==nums.children.length)drawNums();
   $('zones').hidden=!car; B.classList.toggle('carrying',!!car); $('zoff').hidden=!(car?.st&&mode); $('nbin').hidden=!!(ed||br);
 }
 document.addEventListener('focusin',look); document.addEventListener('focusout',()=>setTimeout(look,30));
@@ -247,14 +251,13 @@ function strokes(svg,d,W){svg.innerHTML='';for(const s of d||[]){const e=documen
 const drawEl=()=>{const g=document.createElementNS(NS,'svg');g.setAttribute('class','draw');g.setAttribute('aria-hidden','true');return g};
 function leafEl(id,p,pg){
   const l=mk('div','leaf'), W=$('sheet').clientWidth||innerWidth; if(id)l.dataset.id=id; l.dataset.pg=pg;
-  l.innerHTML='<div class="hd"><button class="no" aria-label="Барлық беттер"></button></div><div class="scr"><div class="body"></div></div>';
-  l.querySelector('.no').textContent=pg;
+  l.innerHTML='<div class="scr"><div class="body"></div></div>';
   const b=l.querySelector('.body'); for(const v of p?.v||[])b.append(voiceEl(v)); b.append(edEl(p,has({...p,e:0})?'':'Жаза бер…')); const g=drawEl();strokes(g,p?.d,W);b.append(g);
   for(const[i,s]of stuck(id)){const e=stEl(i,s);e.style.left=s.x*W+'px';e.style.top=s.y*W+'px';b.append(e)} return l;
 }
 const pageOf=n=>{const e=inBook(cur).find(([,p])=>p.pg===n);return leafEl(e?.[0],e?.[1],n)};
 const flap=mk('div','flap'), sh1=mk('div','shade'), sh2=mk('div','shade');
-function lay(l,top){pages.classList.remove('turning');pages.innerHTML='';leaf=l;pages.append(l,sh1,sh2,flap);fitCh(l);if(top)l.querySelector('.scr').scrollTop=top;drawMarks();look()}
+function lay(l,top){pages.classList.remove('turning');pages.innerHTML='';leaf=l;pages.append(l,sh1,sh2,flap);fitCh(l);drawNums();if(top)l.querySelector('.scr').scrollTop=top;drawMarks();look()}
 
 /* ---- Бетті аудару: қағаз саусаққа ілесіп бүктеледі ---- */
 const cutBy=(poly,m,n,keep)=>{const o=[],f=p=>((p[0]-m[0])*n[0]+(p[1]-m[1])*n[1])*keep;poly.forEach((p,i)=>{const q=poly[(i+1)%poly.length],a=f(p),b=f(q);if(a<=0)o.push(p);if(a*b<0){const t=a/(a-b);o.push([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t])}});return o};
@@ -273,6 +276,19 @@ function fold(t){
   sh2.style.clipPath=poly([a,b,[b[0]+o[0]*26,b[1]+o[1]*26],[a[0]+o[0]*26,a[1]+o[1]*26]]); ramp(sh2,a,o,W,H,[['rgba(20,20,30,.14)',0],['rgba(20,20,30,0)',26]]);
 }
 let turn=null;
+/* нөмірлер жолы: оңға-солға жылжытсаң, тоқтаған нөмірдің беті ашылады */
+const nums=$('nums'), NW=48; let numHand=false, numDown=false, numT, numAt=0;
+function drawNums(go=true){
+  if(!mode||!leaf)return; $('bkn').textContent=D.get(cur)?.name||'Атсыз'; const p=+leaf.dataset.pg,n=Math.max(lastPg(cur),p,1);
+  if(nums.children.length!==n){nums.innerHTML='';for(let i=1;i<=n;i++){const b=mk('button');b.textContent=i;b.dataset.n=i;b.setAttribute('aria-label',i+'-бет');nums.append(b)}numAt=0}
+  if(go&&!numHand){lit(p);nums.scrollTo({left:(p-1)*NW,behavior:Math.abs(nums.scrollLeft-(p-1)*NW)>NW*6||calm?'auto':'smooth'})}else if(!numAt)lit(p);
+}
+function lit(n){if(numAt===n)return;nums.children[numAt-1]?.classList.remove('on');numAt=n;nums.children[n-1]?.classList.add('on')}
+const numPick=()=>{clearTimeout(numT);if(numDown)return;if(turn){numT=setTimeout(numPick,120);return}if(!numHand||!mode)return;numHand=false;const n=numAt,h=+leaf.dataset.pg;if(n!==h)flipTo(n>h?1:-1,n);else drawNums()};
+nums.addEventListener('scroll',()=>{if(!numHand)return;const n=Math.max(1,Math.min(nums.children.length,Math.round(nums.scrollLeft/NW)+1));if(n!==numAt){lit(n);buzz(4)}clearTimeout(numT);numT=setTimeout(numPick,140)},{passive:true});
+nums.addEventListener('touchstart',()=>{if(br)return;numHand=numDown=true},{passive:true}); for(const n of['touchend','touchcancel'])nums.addEventListener(n,()=>{numDown=false;clearTimeout(numT);numT=setTimeout(numPick,140)},{passive:true});
+nums.addEventListener('wheel',()=>{if(!br)numHand=true},{passive:true});
+nums.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||br||turn)return;numHand=false;clearTimeout(numT);const n=+b.dataset.n,h=+leaf.dataset.pg;n===h?openOver():flipTo(n>h?1:-1,n)});
 function begin(dir,y,to){
   if(turn||!mode||br)return null; const n=+leaf.dataset.pg, H=pages.clientHeight, W=pages.clientWidth;
   if(dir>0?n>lastPg(cur):n<=1)return null;
@@ -414,14 +430,14 @@ function grid(a,ed){
   else{const to=a==='rm'?rows[rows.indexOf(tr)-1]||rows[1]:tr.cells[i-1]||tr.cells[1];if(a==='tdel'||!to){const d=mk('div');d.innerHTML='<br>';t.replaceWith(d);caretIn(d)}else{if(a==='rm')tr.remove();else rows.forEach(r=>r.cells[i]?.remove());caretIn(a==='rm'?to.cells[Math.min(i,to.cells.length-1)]:to)}}
 }
 /* ---- Таб: 6 сызық. Сызықты түртсең, сан пернесі шығады ---- */
-const COL=16;
+const COL=8;
 function tabEl(){const t=mk('table','tab');t.innerHTML='<tbody>'+('<tr>'+'<td><br></td>'.repeat(COL)+'</tr>').repeat(6)+'</tbody>';return dress(t)}
-function dress(el){for(const t of el.matches('table')?[el]:el.querySelectorAll('table.tab'))for(const r of t.rows)if(r.cells.length===COL)for(const c of r.cells){c.contentEditable='false';if(c.textContent.trim().length>1)c.className='two'}el.querySelectorAll('.ch').forEach(c=>c.contentEditable='false');return el}
+function dress(el){for(const t of el.matches('table')?[el]:el.querySelectorAll('table.tab'))for(const r of t.rows)if(r.cells.length===COL)for(const c of r.cells){c.contentEditable='false';if(c.textContent.trim().length>1)c.classList.add('two')}el.querySelectorAll('.ch').forEach(c=>c.contentEditable='false');return el}
 const strung=e=>{const c=e.target.closest?.('#pages .tab td');return c&&c.parentNode.cells.length===COL?c:null};
 pages.addEventListener('mousedown',e=>{if(strung(e))e.preventDefault()});
 pages.addEventListener('click',e=>{const c=strung(e);if(c&&!br&&!turn)openPad(c)});
 const pad=$('pad'), key=(k,l,x,c='')=>`<button data-k="${k}" class="${c}" aria-label="${l}">${x}</button>`;
-pad.innerHTML='<div class="top">'+key('del','Табты өшіру',BIN,'bin')+key('next','Оңға',ic('M5 12h14M13.500 6.500 19 12l-5.500 5.500'))+'<span>'+key('undo','Қайтару',ic(P.u))+key('ok','Болды',ic(P.ok))+'</span></div><div class="keys">'
+pad.innerHTML='<div class="top"><span>'+key('del','Табты өшіру',BIN,'bin')+key('bar','Такт сызығы',ic('M4 6.500h16M4 12h16M4 17.500h16M12 3.500v17'))+'</span>'+key('next','Оңға',ic('M5 12h14M13.500 6.500 19 12l-5.500 5.500'))+'<span>'+key('undo','Қайтару',ic(P.u))+key('ok','Болды',ic(P.ok))+'</span></div><div class="keys">'
   +'123'.replace(/./g,d=>key(d,d,d))+key('back','Өшіру',ic('M9 6h11v12H9l-5-6zM12.500 10l4 4M16.500 10l-4 4'),'ar')+'456'.replace(/./g,d=>key(d,d,d))+key('enter','Жол тастау',ic('M19 6v5.500a2 2 0 0 1-2 2H5M9 9.500l-4 4 4 4'),'ar tall')+'789'.replace(/./g,d=>key(d,d,d))+key('0','0','0','wide')+'</div>';
 function openPad(c){closeCh();if(pd)pd.c.classList.remove('cur');else{document.activeElement?.blur();pd={h:[]}}pd.c=c;pd.fresh=true;c.classList.add('cur');look();c.scrollIntoView({block:'nearest'});const t=c.closest('table').getBoundingClientRect(),b=leaf.querySelector('.scr');if(t.bottom>b.getBoundingClientRect().bottom)b.scrollTop+=t.bottom-b.getBoundingClientRect().bottom+8}
 addEventListener('resize',()=>setTimeout(()=>{if(pd)openPad(pd.c)},60));
@@ -429,6 +445,7 @@ function closePad(){if(!pd)return;pd.c.classList.remove('cur');if(!pd.c.getAttri
 const edOf=c=>c.closest('.ed'), put=(c,v)=>{c.innerHTML=v?esc(v):'<br>';c.classList.toggle('two',(v||'').length>1)};
 /* жол тастау: астыңғы ішекке түседі, соңғы сызықтан кейін келесі бағанның басына шығады */
 function dropTab(){const c=pd.c,t=c.closest('table'),n=t.rows[c.parentNode.rowIndex+1];if(n)return openPad(n.cells[c.cellIndex]);stepTab();openPad(pd.c.closest('table').rows[0].cells[pd.c.cellIndex])}
+const barAt=(t,x)=>{const on=!t.rows[0].cells[x].classList.contains('bar');for(const r of t.rows){const c=r.cells[x];c.classList.toggle('bar',on);if(!c.className)c.removeAttribute('class')}};
 function stepTab(){const c=pd.c,t=c.closest('table'),i=c.parentNode.rowIndex;let n=c.nextElementSibling;if(!n){let u=t.nextElementSibling;if(!u?.matches('table.tab')){u=tabEl();t.after(u);pd.h.push({t:u,c})}n=u.rows[i].cells[0]}openPad(n)}
 for(const n of['mousedown','pointerdown'])pad.addEventListener(n,e=>{e.preventDefault()});
 pad.addEventListener('click',e=>{
@@ -437,7 +454,8 @@ pad.addEventListener('click',e=>{
   const t0=c.closest('table'), y=c.parentNode.rowIndex, x=c.cellIndex;
   if(k==='next')stepTab();
   else if(k==='enter')dropTab();
-  else if(k==='undo'){const u=pd.h.pop();if(u?.t){u.t.remove();openPad(u.c)}else if(u){put(u.c,u.v);openPad(u.c)}}
+  else if(k==='bar'){pd.h.push({b:t0,x});barAt(t0,x)}
+  else if(k==='undo'){const u=pd.h.pop();if(u?.t){u.t.remove();openPad(u.c)}else if(u?.b){barAt(u.b,u.x)}else if(u){put(u.c,u.v);openPad(u.c)}}
   else if(k==='del'){const t=c.closest('table'),was=ed.innerHTML.replace(/ class="cur"/g,''),id=own(ed);c.classList.remove('cur');pd=null;t.remove();if(!ed.lastChild||ed.lastChild.nodeName==='TABLE'){const d=mk('div');d.innerHTML='<br>';ed.append(d)}bare(ed);soak(ed);commit();const pg=+leaf.dataset.pg,nb=cur;look();say('',()=>{const p=D.get(id)||{c:Date.now(),nb,pg,v:[],t:''};save(id,{...p,h:scrubText(was)});if(cur===nb&&+leaf.dataset.pg===pg)lay(pageOf(pg));else if(!mode)drawShelf()});return}
   else if(k==='back'){ /* алдымен сан өшеді, ұяшық бос болса, алдыңғы ұяшыққа қайтады */
     const v=c.textContent.trim(),u=t0.previousElementSibling; if(v){pd.h.push({c,v});put(c,v.slice(0,-1));pd.fresh=false}
@@ -534,7 +552,7 @@ function putInk(d){
   if(!full(D.get(id),id)){save(id,null);if(nt)nt.id=null;else delete leaf.dataset.id}
 }
 function inkDown(e){
-  if(e.button||e.target.closest('.hd'))return; e.preventDefault(); const h=host(); try{h.el.setPointerCapture(e.pointerId)}catch{} pts.set(e.pointerId,e.clientY); if(pts.size>1){str?.el?.remove();str=null;return}
+  if(e.button)return; e.preventDefault(); const h=host(); try{h.el.setPointerCapture(e.pointerId)}catch{} pts.set(e.pointerId,e.clientY); if(pts.size>1){str?.el?.remove();str=null;return}
   str={p:spotIn(e),was:inkOf()}; if(br.er){str.er=true;rub(e)}else{str.w=nt?.0105:.0085;str.el=document.createElementNS(NS,'path');str.el.setAttribute('stroke',INKS[br.c]);str.el.setAttribute('stroke-width',str.w*h.W);str.el.setAttribute('d',line(str.p,h.W));inkRoot().querySelector('.draw').append(str.el)}
 }
 const rub=e=>{const[x,y]=spotIn(e),d=inkOf(),k=d.filter(s=>{for(let i=0;i<s.p.length;i+=2)if(Math.hypot(s.p[i]-x,s.p[i+1]-y)<.04)return false;return true});if(k.length<d.length){if(!str.done){br.h.push(str.was);str.done=true}putInk(k)}};
@@ -583,7 +601,7 @@ function drawGrid(){gridEl.innerHTML='';const L=inBook(cur),n=Math.max(lastPg(cu
 const cells=()=>[...gridEl.querySelectorAll('.pg:not(.add)')];
 gridEl.addEventListener('click',e=>{const g=e.target.closest('.pg');if(!g)return;if(g.matches('.add')){const n=Math.max(lastPg(cur),1)+1;save(newId(),{c:Date.now(),nb:cur,pg:n,t:'',h:'',v:[],e:1});lay(pageOf(n))}else lay(pageOf(+g.dataset.n));closeOver()});
 const closeOver=()=>{$('over').hidden=true;look()};
-pages.addEventListener('click',e=>{if(e.target.closest('.no')&&!br)openOver();const s=e.target.closest('.st');if(s&&!br)openNote(s.dataset.s,s)});
+pages.addEventListener('click',e=>{const s=e.target.closest('.st');if(s&&!br)openNote(s.dataset.s,s)});
 function setOrder(list,nowId){list.forEach((id,i)=>{const p=D.get(id);if(p&&p.pg!==i+1)save(id,{...p,pg:i+1})});const n=list.indexOf(nowId)+1;lay(pageOf(n||Math.min(+leaf.dataset.pg,Math.max(1,lastPg(cur)))));drawGrid()}
 let gc,gcT; gridEl.addEventListener('contextmenu',e=>e.preventDefault());
 gridEl.addEventListener('pointerdown',e=>{const el=e.target.closest('.pg:not(.add)');if(!el||e.button||car)return;gc={x:e.clientX,y:e.clientY};clearTimeout(gcT);gcT=setTimeout(()=>{if(!gc)return;held2=true;const nowId=leaf.dataset.id||null,id=el.dataset.id||null;
@@ -597,7 +615,7 @@ gridEl.addEventListener('pointermove',e=>{if(gc&&!car&&Math.hypot(e.clientX-gc.x
 $('copy').onclick=()=>{$('cp').hidden=false;look()};
 $('cpOut').onclick=async()=>{
   const b=$('cpOut').lastElementChild,was=b.textContent; b.textContent='Дайындалып жатыр…'; flush(); const url64=x=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(x)});
-  try{const parts=['{"dapter":11,"k":',JSON.stringify([...D]),',"a":{'];let f=true;for(const[,p]of D)for(const v of p.v||[]){const x=await tx('a','readonly',s=>s.get(v.id));if(x){parts.push((f?'':',')+JSON.stringify(v.id)+':'+JSON.stringify(await url64(x)));f=false}}parts.push('}}');
+  try{const parts=['{"dapter":13,"k":',JSON.stringify([...D]),',"a":{'];let f=true;for(const[,p]of D)for(const v of p.v||[]){const x=await tx('a','readonly',s=>s.get(v.id));if(x){parts.push((f?'':',')+JSON.stringify(v.id)+':'+JSON.stringify(await url64(x)));f=false}}parts.push('}}');
     const a=mk('a');a.href=URL.createObjectURL(new Blob(parts,{type:'application/json'}));a.download='Dapter '+dayKey(Date.now())+'.json';B.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);say('Сақталды')}
   catch{say('Көшірме шықпады')} b.textContent=was;
 };
@@ -704,7 +722,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(rec)sto
 addEventListener('pagehide',()=>{commit();flush()});
 
 /* ---- Жаңарту: ашқанда не қайта кіргенде жаңа нұсқа болса, өзі ауысады ---- */
-const VER='12';
+const VER='13';
 async function fresh(){if(mode||rec||nt||open('cp')||shelf.querySelector('.edit')||!$('find').hidden||!navigator.onLine)return;try{const v=(await(await fetch('v.txt',{cache:'no-store'})).text()).trim();if(v&&v!==VER&&!mode&&!rec&&pref('tried')!==v){pref('tried',v);flush();await wait(400);location.reload()}}catch{}}
 
 /* ---- Іске қосу ---- */
