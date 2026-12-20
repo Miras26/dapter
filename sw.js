@@ -1,4 +1,4 @@
-const V='dapter-23',F=['./','app.css','app.js','sync.js','fb.js','latin.woff2','cyrillic.woff2','cyrillic-ext.woff2','caveat-latin.woff2','caveat-cyrillic.woff2','caveat-cyrillic-ext.woff2','manifest.webmanifest','note-192.png','cov-diary.webp','cov-konspekt.webp','cov-tab.webp','cov-song.webp','cov-music.webp','cov-standup.webp'];
+const V='dapter-24',F=['./','app.css','app.js','sync.js','fb.js','latin.woff2','cyrillic.woff2','cyrillic-ext.woff2','caveat-latin.woff2','caveat-cyrillic.woff2','caveat-cyrillic-ext.woff2','manifest.webmanifest','note-192.png','cov-diary.webp','cov-konspekt.webp','cov-tab.webp','cov-song.webp','cov-music.webp','cov-standup.webp'];
 const N=V.slice(7);
 /* жаңа нұсқа толық жүктелсе ғана ауысады: біреуі ескі болып қалса, келесі жолы қайта байқайды */
 addEventListener('install',e=>e.waitUntil((async()=>{const R=await Promise.all(F.map(f=>fetch(f+(f.includes('?')?'&':'?')+'v='+N,{cache:'reload'})));if(R.some(r=>!r.ok))throw 0;if(!(await R[F.indexOf('app.js')].clone().text()).includes("VER='"+N+"'"))throw 0;const c=await caches.open(V);await Promise.all(R.map((r,i)=>c.put(new Request(F[i]),r)));await skipWaiting()})()));

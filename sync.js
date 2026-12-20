@@ -77,11 +77,11 @@ function redraw(ch){
   else if(!nt&&!shelf.querySelector('.edit')&&!open('toc'))drawShelf();
 }
 function clean(v){
-  const S=x=>String(x??''),N=x=>+x||0,V=(Array.isArray(v.v)?v.v:[]).filter(x=>/^\w+$/.test(x?.id)).map(x=>({id:x.id,name:S(x.name),sec:N(x.sec),bars:(x.bars||[]).map(N)}));
+  const S=x=>String(x??''),N=x=>+x||0,Z=s=>/^\w{1,12}$/.test(s.z||'')?{z:s.z}:{},V=(Array.isArray(v.v)?v.v:[]).filter(x=>/^\w+$/.test(x?.id)).map(x=>({id:x.id,name:S(x.name),sec:N(x.sec),bars:(x.bars||[]).map(N)}));
   if(v.k==='b')return{k:'b',c:N(v.c),name:S(v.name),...(IMG.test(v.img||'')?{img:v.img}:{}),cover:N(v.cover)<0?-1:N(v.cover)%COV.length,at:N(v.at)||1,...(KD[v.kd]?{kd:v.kd}:{})};
   if(v.k==='c'){const f=o=>Object.fromEntries(Object.entries(o||{}).filter(([,x])=>/^((\d{1,2}|x),){5}(\d{1,2}|x)$/.test(x)));return{k:'c',c:0,own:f(v.own),pos:f(v.pos)}}
-  const p={c:N(v.c),t:S(v.t),h:scrubText(S(htm(v))),v:V,...(Array.isArray(v.d)?{d:v.d.map(s=>({c:N(s.c),w:N(s.w),p:(s.p||[]).map(N)}))}:{})};
-  if(v.k==='s')return{k:'s',...p,col:N(v.col),r:N(v.r),...(v.on?{on:S(v.on),x:N(v.x),y:N(v.y)}:{}),...(v.w?{w:N(v.w)}:{})};
+  const p={c:N(v.c),t:S(v.t),h:scrubText(S(htm(v))),v:V,...(Array.isArray(v.d)?{d:v.d.map(s=>({c:N(s.c),w:N(s.w),p:(s.p||[]).map(N),...Z(s)}))}:{})};
+  if(v.k==='s')return{k:'s',...p,col:N(v.col),r:N(v.r),...(v.on?{on:S(v.on),x:N(v.x),y:N(v.y),...Z(v)}:{}),...(v.w?{w:N(v.w)}:{})};
   return{...p,nb:S(v.nb),pg:Math.max(1,N(v.pg)),ttl:S(v.ttl),...(v.m?{m:{t:S(v.m.t),c:N(v.m.c)}}:{}),...(v.e?{e:1}:{}),...(v.cp?{cp:Math.min(7,N(v.cp))}:{})};
 }
 

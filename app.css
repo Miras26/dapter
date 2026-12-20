@@ -222,3 +222,7 @@ body:not(.inbook) #zones{justify-content:flex-end;padding-right:calc(var(--pad) 
 .crow{display:flex;gap:2px;justify-content:safe center;overflow-x:auto;scrollbar-width:none;margin:-8px calc(var(--pad)*-1) 10px;padding:0 var(--pad)}.crow button{flex:none;height:34px;padding:0 8px;font-size:14px;font-weight:600}.crow .cp{font-weight:400;color:#a9a8b0}.crow .cp.on{color:var(--ink)}
 /* тактіні көшіру */
 .ed .tab td.pick{background-color:rgba(180,245,0,.3)}.ghost{opacity:.4}
+
+/* жиналатын бөлік */
+.ed>.hd{font-weight:600;cursor:pointer}.ed>.hd::before{content:"";display:inline-block;width:20px;height:11px;margin-bottom:-1px;background:center/11px 11px no-repeat;background-position:0 50%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11' fill='none' stroke='%2317161a' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.500 3.700l4 4 4-4'/%3E%3C/svg%3E");transform-origin:5.5px 50%;transition:transform .24s cubic-bezier(.2,0,.1,1)}.ed>.hd[data-z]::before{transform:rotate(-90deg)}
+.ed>.fz{display:none!important}
