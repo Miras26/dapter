@@ -191,7 +191,7 @@ body:not(.inbook) #zones{justify-content:flex-end;padding-right:calc(var(--pad) 
 .name.pic{font-weight:600;text-shadow:0 0 calc(var(--bw)*.09) rgba(0,0,0,.55),0 1px 2px rgba(0,0,0,.45)}
 
 .turning{user-select:none}
-#bar .fa{opacity:.45}#bar .on .fa{opacity:.25}#bar .on .fb{stroke-width:2.6}#bar [data-a=foc].on svg{stroke-width:1.4}
+
 #bar s{display:block;border-radius:50%;background:var(--ink)}
 /* дауыс */
 .voice{touch-action:pan-y}.wb{position:relative;flex:1;height:38px;display:flex;align-items:center;touch-action:none}.wb .wv{width:100%;flex:none;touch-action:none;pointer-events:none}
@@ -223,3 +223,4 @@ body:not(.inbook) #zones{justify-content:flex-end;padding-right:calc(var(--pad) 
 .pins button{flex:none;width:72px;height:82px;display:grid;grid-template-rows:18px 64px;justify-items:center;font-size:13px;line-height:18px}.pins button *{pointer-events:none}.pins b{font-weight:600}.pins svg{width:66px;height:62px;stroke:#8f8e95;stroke-width:1.3}.pins .d{fill:var(--ink);stroke:none}.pins .o{fill:#fff;stroke:none}.pins .wk{fill:#fff;stroke:#b9b8bf}.pins .bk{fill:#3a393e;stroke:none}.pins text{fill:var(--soft);stroke:none;font-size:13px}
 .pins .put{height:78px;margin-top:2px;grid-template-rows:1fr;place-items:center;border:1.2px dashed #a9a8b0;border-radius:16px;corner-shape:squircle}.pins .put svg{width:20px;height:20px;stroke:var(--soft);stroke-width:1.5}.pins.hot .put{border:1.6px solid var(--ink)}.pins.hot .put svg{stroke:var(--ink)}
 #cws .sm [data-c=ak]{display:none}
+#bkn{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}.ed .al *{font-family:inherit!important;font-style:normal!important}
