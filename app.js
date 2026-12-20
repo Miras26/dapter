@@ -784,9 +784,9 @@ const isHd=n=>!!n?.classList?.contains('hd'), part=h=>{const o=[];for(let n=h.ne
 function refold(ed){let z=false;for(const n of ed.children){if(isHd(n))z=!!n.dataset.z;n.classList.toggle('fz',z&&!isHd(n));if(!n.className)n.removeAttribute('class')}}
 function makeHd(ed){
   blocks(ed); let L=lineOf(getSelection().anchorNode); if(!L||L.nodeType!==1){L=LN();ed.append(L);caretIn(L)} if(L.nodeName!=='DIV'||L.matches('.vs,.al'))return say('Алдымен тақырыпша болатын жолды түрт');
-  if(isHd(L)){if(L.dataset.z)fold(L,false);L.classList.remove('hd');if(!L.className)L.removeAttribute('class')}else L.classList.add('hd'); refold(ed);
+  if(isHd(L)){if(L.dataset.z)foldPart(L,false);L.classList.remove('hd');if(!L.className)L.removeAttribute('class')}else L.classList.add('hd'); refold(ed);
 }
-async function fold(h,on,quiet){
+async function foldPart(h,on,quiet){
   const ed=h.closest('.ed'),l=ed.closest('.leaf'); if(!l||!!h.dataset.z===on||h._m)return; const id=make(ed),W=PW(),P=part(h),live=focusEd()===ed; commit(); if(!P.length&&on)return; const top=()=>l.querySelector('.body').getBoundingClientRect().top, hb=()=>h.getBoundingClientRect().bottom-top(), end=()=>{const n=P.at(-1)?.nextElementSibling;return n?n.getBoundingClientRect().top-top():Infinity};
   if(on){
     const y0=hb()/W,y1=end()/W,z=newId().slice(-6); if(live&&P.some(n=>n.contains(getSelection().anchorNode)))caretIn(h,true);
@@ -807,15 +807,15 @@ async function fold(h,on,quiet){
 function art(l){const id=l.dataset.id,W=PW();strokes(l.querySelector('.draw'),D.get(id)?.d,W);l.querySelectorAll('.body>.st').forEach(e=>e.remove());putSt(l,id,W)}
 async function slide(P,shut){const L=P.slice(0,40);await Promise.all(L.map(n=>{const h=n.getBoundingClientRect().height,a={height:h+'px',opacity:1,overflow:'hidden'},b={height:'0px',opacity:0,overflow:'hidden'};return play(n,shut?[a,b]:[b,a],{duration:240,easing:'cubic-bezier(.2,0,.1,1)'}).then(x=>{if(!shut)x?.cancel();else requestAnimationFrame(()=>x?.cancel())})}))}
 /* жасырын жерге курсор түссе не жаңа нәрсе қойылса, бөлік өзі ашылады */
-function reveal(n){const L=n?.closest?.('.ed')===n?null:n&&lineOf(n);if(!L?.classList?.contains('fz'))return;let h=L;while(h&&!isHd(h))h=h.previousElementSibling;if(h)fold(h,false,true)}
+function reveal(n){const L=n?.closest?.('.ed')===n?null:n&&lineOf(n);if(!L?.classList?.contains('fz'))return;let h=L;while(h&&!isHd(h))h=h.previousElementSibling;if(h)foldPart(h,false,true)}
 const hdAt=e=>{const h=e.target.closest?.('.ed>.hd');if(!h||br||turn)return null;if(!focusEd())return h;const g=document.createRange();g.selectNodeContents(h);const q=g.getClientRects()[0];return!q||e.clientX<q.left+1&&e.clientY<h.getBoundingClientRect().top+27?h:null};
 pages.addEventListener('mousedown',e=>{if(hdAt(e))e.preventDefault()});
-pages.addEventListener('click',e=>{const h=hdAt(e);if(h){buzz(6);fold(h,!h.dataset.z)}});
+pages.addEventListener('click',e=>{const h=hdAt(e);if(h){buzz(6);foldPart(h,!h.dataset.z)}});
 document.addEventListener('beforeinput',e=>{
   const ed=e.target; if(!ed.classList?.contains('ed'))return; const s=getSelection(),L=lineOf(s.anchorNode);
-  if(/^insert(Paragraph|LineBreak)$/.test(e.inputType)&&isHd(L)&&L.dataset.z)fold(L,false,true);
+  if(/^insert(Paragraph|LineBreak)$/.test(e.inputType)&&isHd(L)&&L.dataset.z)foldPart(L,false,true);
   if(/^deleteContentBackward$/.test(e.inputType)&&s.isCollapsed&&L?.previousElementSibling?.classList.contains('fz')&&!lineHead()){e.preventDefault();reveal(L.previousElementSibling)}
-  if(/^deleteContentForward$/.test(e.inputType)&&s.isCollapsed&&isHd(L)&&L.dataset.z){const g=s.getRangeAt(0).cloneRange();g.setEnd(L,L.childNodes.length);if(!g.toString()){e.preventDefault();fold(L,false,true)}}
+  if(/^deleteContentForward$/.test(e.inputType)&&s.isCollapsed&&isHd(L)&&L.dataset.z){const g=s.getRangeAt(0).cloneRange();g.setEnd(L,L.childNodes.length);if(!g.toString()){e.preventDefault();foldPart(L,false,true)}}
 },true);
 pages.addEventListener('input',e=>{
   const ed=e.target; if(!ed.classList?.contains('ed')||!ed.querySelector('.hd'))return; if(/^insert(Paragraph|LineBreak)$/.test(e.inputType)){const L=lineOf(getSelection().anchorNode);if(isHd(L)&&isHd(L.previousElementSibling)){const a=emptyLn(L),q=a?L:emptyLn(L.previousElementSibling)?L.previousElementSibling:L;q.classList.remove('hd');delete q.dataset.z;if(!q.className)q.removeAttribute('class')}}
@@ -931,7 +931,7 @@ gridEl.addEventListener('pointermove',e=>{if(gc&&!car&&Math.hypot(e.clientX-gc.x
 $('copy').onclick=()=>{$('cp').hidden=false;look()};
 $('cpOut').onclick=async()=>{
   const b=$('cpOut').lastElementChild,was=b.textContent; b.textContent='Дайындалып жатыр…'; flush(); const url64=x=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(x)});
-  try{const parts=['{"dapter":24,"k":',JSON.stringify([...D]),',"a":{'];let f=true;for(const[,p]of D)for(const v of p.v||[]){const x=await tx('a','readonly',s=>s.get(v.id));if(x){parts.push((f?'':',')+JSON.stringify(v.id)+':'+JSON.stringify(await url64(x)));f=false}}parts.push('}}');
+  try{const parts=['{"dapter":25,"k":',JSON.stringify([...D]),',"a":{'];let f=true;for(const[,p]of D)for(const v of p.v||[]){const x=await tx('a','readonly',s=>s.get(v.id));if(x){parts.push((f?'':',')+JSON.stringify(v.id)+':'+JSON.stringify(await url64(x)));f=false}}parts.push('}}');
     const a=mk('a');a.href=URL.createObjectURL(new Blob(parts,{type:'application/json'}));a.download='note '+dayKey(Date.now())+'.json';B.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);say('Сақталды')}
   catch{say('Көшірме шықпады')} b.textContent=was;
 };
@@ -1070,7 +1070,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(rec)sto
 addEventListener('pagehide',()=>{commit();flush()});
 
 /* ---- Жаңарту: ашқанда не қайта кіргенде жаңа нұсқа болса, өзі ауысады ---- */
-const VER='24';
+const VER='25';
 const idle=()=>!(mode||rec||nt||open('cp')||open('toc')||shelf.querySelector('.edit')||!$('find').hidden);
 /* жаңа нұсқа артта жүктеліп болған соң, басты бетте тұрғанда ауысады */
 let newer=false; const SW=navigator.serviceWorker, hadSW=!!SW?.controller; SW?.addEventListener('controllerchange',()=>{if(hadSW){newer=true;fresh()}});
