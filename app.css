@@ -194,7 +194,7 @@ body:not(.inbook) #zones{justify-content:flex-end;padding-right:calc(var(--pad) 
 .name.pic{font-weight:600;text-shadow:0 0 calc(var(--bw)*.09) rgba(0,0,0,.55),0 1px 2px rgba(0,0,0,.45)}
 
 .turning{user-select:none}
-#fc{position:absolute;left:calc(var(--pad) - 10px);top:14px;z-index:5;color:#a9a8b0}#fc svg{width:21px;height:21px}#fc .a{opacity:.45}#fc.on{color:var(--ink)}#fc.on .a{opacity:.25}#fc.on .b{stroke-width:2.4}
+#bar .fa{opacity:.45}#bar .on .fa{opacity:.25}#bar .on .fb{stroke-width:2.6}#bar [data-a=foc].on svg{stroke-width:1.4}
 #bar s{display:block;border-radius:50%;background:var(--ink)}
 /* дауыс */
 .voice{touch-action:pan-y}.wb{position:relative;flex:1;height:38px;display:flex;align-items:center;touch-action:none}.wb .wv{width:100%;flex:none;touch-action:none;pointer-events:none}

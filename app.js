@@ -51,7 +51,7 @@ function save(id,v,far){v?D.set(id,v):D.delete(id);dirty.set(id,v||null);if(acc&
 addEventListener('pagehide',flush);
 const all=f=>[...D].filter(([,v])=>f(v)).sort((a,b)=>a[1].c-b[1].c);
 /* жеті тұрақты дәптер: аты, түсі, өз құралдары. Өшірілмейді */
-const KD={diary:['Күнделік',0,'ind cen m'],konspekt:['Конспект',1,'ind cen b m brush font color table fold'],tab:['Табулатура',5,'ind cen m tab'],song:['Әндер',2,'ind cen m chord'],music:['Музыка',3,'ind cen m'],standup:['Стендап',4,'ind cen b m'],draft:['Черновик',6,'ind cen b m brush font color table fold']}, KI=Object.keys(KD);
+const KD={diary:['Күнделік',0,'ind cen m sel'],konspekt:['Конспект',1,'ind cen b m brush font color table fold sel clr'],tab:['Табулатура',5,'ind cen m tab sel'],song:['Әндер',2,'ind cen m chord mic fold sel'],music:['Музыка',3,'ind cen m mic sel'],standup:['Стендап',4,'ind cen b m fold sel'],draft:['Черновик',6,'ind cen b m brush font color table fold sel clr']}, KI=Object.keys(KD);
 const KC=k=>PIC[k]?-1:KD[k][1], kindOf=n=>D.get(n)?.kd, rank=b=>{const i=KI.indexOf(b.kd);return i<0?99:i};
 const books=()=>all(v=>v.k==='b').sort((a,b)=>rank(a[1])-rank(b[1])), inBook=n=>all(v=>!v.k&&v.nb===n).sort((a,b)=>a[1].pg-b[1].pg);
 const loose=()=>all(v=>v.k==='s'&&!v.on).reverse(), stuck=id=>id?all(v=>v.k==='s'&&v.on===id):[];
@@ -127,7 +127,6 @@ function look(){
   B.classList.toggle('padded',!!(pd||cd)); B.classList.toggle('chords',!!cd); $('chp').hidden=!cd; $('pad').hidden=!pd; B.classList.toggle('inbook',!!mode);
   $('foot').hidden=!!(t||br||car||pd||cd||a?.matches?.('#sheet textarea,#sheet .ed')); $('more').hidden=!(mode&&leaf&&+leaf.dataset.pg===lastPg(cur));
   if(mode&&leaf&&!turn&&Math.max(lastPg(cur),+leaf.dataset.pg,1)!==nums.children.length)drawNums();
-  $('fc').hidden=!(mode&&!nt&&ed); $('fc').classList.toggle('on',pref('foc')!=='0');
   $('zones').hidden=!car; B.classList.toggle('carrying',!!car); $('zoff').hidden=!(car?.st&&mode); $('nbin').hidden=!!(ed||br); $('ncol').hidden=!!br;
 }
 document.addEventListener('focusin',look); document.addEventListener('focusout',()=>setTimeout(look,30));
@@ -401,7 +400,8 @@ pages.addEventListener('focusout',e=>{commit();const l=e.target.closest('.leaf')
 
 /* ---- Құралдар ---- */
 const ic=d=>`<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`, btn=(a,x,l,on)=>`<button data-a="${a}" aria-label="${l}" class="${on?'on':''}${a==='tdel'?' bin':''}">${x}</button>`;
-const P={fo:'M4 6l2.600 2.600L9.200 6M12.500 7.300H20M4.500 13H20M4.500 18.500H20',cen:'M4 5.500h16M7.500 10h9M4 14.500h16M7.500 19h9',ind:'M4 5.500h16M11 10h9M11 14.500h9M4 19h16M4 9.800l3 2.500-3 2.500',b:'M8 5h4.800a3.300 3.300 0 0 1 0 6.600H8zM8 11.600h5.600a3.450 3.450 0 0 1 0 6.900H8z',m:'M7 15.500 15.500 6l3.500 3.200L10.500 18.500H7zM4 21.500h16',br:'M4 17.500c3.500-9 6.500 3.500 9.500-3S17 7.500 20 8',t:'M4.500 5.500h15v13h-15zM4.500 12h15M12 5.500v13',u:'M8.500 6 5 9.500 8.500 13M5 9.500h9a5 5 0 0 1 0 10h-3',re:'M15.500 6 19 9.500 15.500 13M19 9.500h-9a5 5 0 0 0 0 10h3',ok:'M5 12.500l4.500 4.500L19 7.500',er:'M9.500 19 4.700 14.200a1.500 1.500 0 0 1 0-2.100L12 4.800a1.500 1.500 0 0 1 2.100 0l5 5a1.500 1.500 0 0 1 0 2.100L12 19zM8.300 8.500l7.200 7.200M9.500 19H19',rp:'M4 5h16v6H4zM12 14v6M9 17h6',cp:'M5 4h6v16H5zM14 12h6M17 9v6',rm:'M4 5h16v6H4zM9 17h6',cm:'M5 4h6v16H5zM14 12h6',x:'M14.500 6l-6 6 6 6'};
+const FOC='<svg viewBox="0 0 24 24"><path class="fa" d="M5 5.500h14M5 18.500h14"/><path class="fb" d="M5 12h14"/></svg>';
+const P={se:'M4 8.500V6a2 2 0 0 1 2-2h2.500M15.500 4H18a2 2 0 0 1 2 2v2.500M20 15.500V18a2 2 0 0 1-2 2h-2.500M8.500 20H6a2 2 0 0 1-2-2v-2.500M8.500 12h7',cl:'M5 6.500V5h12v1.500M11 5 8.700 16M6.500 19.500h4.500M14.500 14.500l5 5M19.500 14.500l-5 5',fo:'M4 6l2.600 2.600L9.200 6M12.500 7.300H20M4.500 13H20M4.500 18.500H20',cen:'M4 5.500h16M7.500 10h9M4 14.500h16M7.500 19h9',ind:'M4 5.500h16M11 10h9M11 14.500h9M4 19h16M4 9.800l3 2.500-3 2.500',b:'M8 5h4.800a3.300 3.300 0 0 1 0 6.600H8zM8 11.600h5.600a3.450 3.450 0 0 1 0 6.900H8z',m:'M7 15.500 15.500 6l3.500 3.200L10.500 18.500H7zM4 21.500h16',br:'M4 17.500c3.500-9 6.500 3.500 9.500-3S17 7.500 20 8',t:'M4.500 5.500h15v13h-15zM4.500 12h15M12 5.500v13',u:'M8.500 6 5 9.500 8.500 13M5 9.500h9a5 5 0 0 1 0 10h-3',re:'M15.500 6 19 9.500 15.500 13M19 9.500h-9a5 5 0 0 0 0 10h3',ok:'M5 12.500l4.500 4.500L19 7.500',er:'M9.500 19 4.700 14.200a1.500 1.500 0 0 1 0-2.100L12 4.800a1.500 1.500 0 0 1 2.100 0l5 5a1.500 1.500 0 0 1 0 2.100L12 19zM8.300 8.500l7.200 7.200M9.500 19H19',rp:'M4 5h16v6H4zM12 14v6M9 17h6',cp:'M5 4h6v16H5zM14 12h6M17 9v6',rm:'M4 5h16v6H4zM9 17h6',cm:'M5 4h6v16H5zM14 12h6',x:'M14.500 6l-6 6 6 6'};
 const inCell=()=>{const n=getSelection().anchorNode;return(n?.nodeType===1?n:n?.parentElement)?.closest?.('.ed td')||null};
 const rgb=c=>(c||'').replace(/[^\d.,]/g,''), css=c=>{const d=mk('i');d.style.color=c;return d.style.color}, INKK=INKS.map(c=>rgb(css(c))), MK=MARKS.map(rgb);
 let barKey='';
@@ -415,16 +415,16 @@ function seen(){
 }
 const FN=['жай','қолжазба','италик'], CN=['қара','күрең қызыл','сұр'];
 /* түймелер басылып жатқанда ауысып кетпесін: элементтің өзі қалады, іші ғана жаңарады */
-/* әр дәптердің құралдары: ортадағы негізгілері | шеврон астындағылары. Сол шетте қайтару, оң шетте шеврон мен птичка */
-const ORD={diary:'m ind cen',standup:'b m ind cen',music:'m ind cen',tab:'tab m ind cen',song:'chord m ind cen',konspekt:'b m table fold|font color ind cen brush',draft:'brush b m color|font ind cen table fold',own:'b m ins brush|font color ind cen',note:'b m color brush|font ind cen',cell:'rp cp b m|rm cm font color',ins:'back table tab chord',ink:'color bw er'};
+/* әр дәптердің құралдары: ортадағы негізгілері | шеврон астындағылары. Сол шетте көңіл бөлу, оң шетте шеврон мен птичка */
+const ORD={diary:'m ind cen sel',standup:'b m fold sel ind cen',music:'mic m ind cen sel',tab:'tab m ind cen sel',song:'chord mic m fold|sel ind cen',konspekt:'b m table fold|sel clr font color ind cen brush',draft:'brush b m color|sel clr font ind cen table fold',own:'b m ins brush|sel clr font color ind cen',note:'b m color brush|sel font ind cen',cell:'rp cp b m|rm cm sel clr font color',ins:'back table tab chord',ink:'color bw er'};
 let barMore=false;
 function foldBar(h){
   const t=mk('div');t.innerHTML=h;const g=a=>t.querySelector(`[data-a="${a}"]`),key=br?'ink':barMode==='ins'&&!inCell()?'ins':inCell()?'cell':nt?'note':kindOf(cur)||'own',[A,Z]=(ORD[key]||ORD.own).split('|').map(x=>x.split(' ').filter(g)),out=[];
   /* 16 бағандық тор, әр түйме екі баған. Орта топ экранның дәл ортасында тұрады */
   const put=(el,c,row=1)=>{if(el){el.style.gridArea=`${row}/${c}/${row+1}/${c+2}`;out.push(el)}}, mid=(L,row)=>L.forEach((a,i)=>put(g(a),9-L.length+i*2,row));
-  put(g('undo'),1); if(!Z)put(g('redo'),3); mid(A,1);
+  put(g('foc')||g('undo'),1); put(g('redo'),3); mid(A,1);
   if(Z){const c=mk('div');c.innerHTML=btn('more',ic('M7 10l5 5 5-5'),barMore?'Құралдарды жию':'Тағы құралдар',barMore);put(c.firstChild,13)} put(g('ok'),15);
-  if(Z){put(g('redo'),1,2);mid(Z,2);put(g('tdel'),15,2)} t.replaceChildren(...out); $('bar').classList.toggle('more',!!Z&&barMore); return t;
+  if(Z){mid(Z,2);put(g('tdel'),15,2)} t.replaceChildren(...out); $('bar').classList.toggle('more',!!Z&&barMore); return t;
 }
 function fillBar(h){const t=foldBar(h);const B2=$('bar'),a=[...B2.children],b=[...t.children];if(a.length===b.length&&a.every((x,i)=>x.dataset.a===b[i].dataset.a))a.forEach((x,i)=>{x.className=b[i].className;x.style.cssText=b[i].style.cssText;x.setAttribute('aria-label',b[i].getAttribute('aria-label'));if(x.innerHTML!==b[i].innerHTML)x.innerHTML=b[i].innerHTML});else B2.replaceChildren(...b)}
 function drawBar(){
@@ -432,11 +432,11 @@ function drawBar(){
   if(br)h=btn('er',ic(P.er),'Өшіргіш',br.er)+btn('bw',`<s style="width:${[5,10,17][br.w]}px;height:${[5,10,17][br.w]}px"></s>`,'Қалыңдығы: '+BWN[br.w])+btn('color',`<u style="background:${BRC[br.c]}"></u>`,'Түс: '+BRN[br.c],!br.er);
   else if(barMode==='ins'&&!cell)h=btn('back',ic(P.x),'Артқа')+btn('table','Кесте','Кесте қосу')+btn('tab','Таб','Таб қосу')+btn('chord','Аккорд','Аккорд қою');
   else{
-    const all={ind:()=>btn('ind',ic(P.ind),'Отступ',indent()),cen:()=>btn('cen',ic(P.cen),'Ортадан жазу',para()?.style.textAlign==='center'),b:()=>btn('b',ic(P.b),'Қалың',w.b),m:()=>btn('m',ic(P.m).replace('<svg','<svg'+(w.m<0?'':` style="--mk:${MARKS[w.m].replace(/[\d.]+\)$/,'1)')}"`)),'Маркер: '+['жоқ','лайм','қызғылт','қызғылт сары'][w.m+1],w.m>=0),brush:()=>btn('brush',ic(P.br),'Кисть'),font:()=>btn('font',`<span class="f${w.f}">Аа</span>`,'Қаріп: '+FN[w.f]),color:()=>btn('color',dot(w.c),'Түс: '+CN[w.c]),table:()=>btn('table',ic(P.t),'Кесте қосу'),tab:()=>btn('tab','Таб','Таб қосу'),fold:()=>btn('fold',ic(P.fo),'Жиналатын бөлік',isHd(lineOf(getSelection().anchorNode))),chord:()=>btn('chord','Am','Аккорд қою'),ins:()=>btn('ins',ic(P.t),'Кесте, таб не аккорд')};
-    const L=(nt?'ind cen b m brush font color':KD[kindOf(cur)]?.[2]||'ind cen b m brush font color ins').split(' ');
-    h=L.filter(x=>!cell||/^(b|m|font|color)$/.test(x)).map(x=>all[x]()).join('')+(cell?btn('rp',ic(P.rp),'Жол қосу')+btn('cp',ic(P.cp),'Баған қосу')+btn('rm',ic(P.rm),'Жолды алу')+btn('cm',ic(P.cm),'Бағанды алу')+btn('tdel',BIN,'Кестені өшіру'):'');
+    const all={ind:()=>btn('ind',ic(P.ind),'Отступ',indent()),cen:()=>btn('cen',ic(P.cen),'Ортадан жазу',para()?.style.textAlign==='center'),b:()=>btn('b',ic(P.b),'Қалың',w.b),m:()=>btn('m',ic(P.m).replace('<svg','<svg'+(w.m<0?'':` style="--mk:${MARKS[w.m].replace(/[\d.]+\)$/,'1)')}"`)),'Маркер: '+['жоқ','лайм','қызғылт','қызғылт сары'][w.m+1],w.m>=0),brush:()=>btn('brush',ic(P.br),'Кисть'),font:()=>btn('font',`<span class="f${w.f}">Аа</span>`,'Қаріп: '+FN[w.f]),color:()=>btn('color',dot(w.c),'Түс: '+CN[w.c]),table:()=>btn('table',ic(P.t),'Кесте қосу'),tab:()=>btn('tab','Таб','Таб қосу'),mic:()=>btn('mic','<svg viewBox="0 0 24 24"><rect x="9" y="3.500" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v2.500"/></svg>','Дауыс жазу'),sel:()=>btn('sel',ic(P.se),'Таңдау: сөз, жол, бүкіл бет',!getSelection().isCollapsed),clr:()=>btn('clr',ic(P.cl),'Безендіруді тазалау'),fold:()=>btn('fold',ic(P.fo),'Жиналатын бөлік',isHd(lineOf(getSelection().anchorNode))),chord:()=>btn('chord','Am','Аккорд қою'),ins:()=>btn('ins',ic(P.t),'Кесте, таб не аккорд')};
+    const L=(nt?'ind cen b m brush font color sel':KD[kindOf(cur)]?.[2]||'ind cen b m brush font color ins sel clr').split(' ');
+    h=L.filter(x=>!cell||/^(b|m|font|color|sel|clr)$/.test(x)).map(x=>all[x]()).join('')+(cell?btn('rp',ic(P.rp),'Жол қосу')+btn('cp',ic(P.cp),'Баған қосу')+btn('rm',ic(P.rm),'Жолды алу')+btn('cm',ic(P.cm),'Бағанды алу')+btn('tdel',BIN,'Кестені өшіру'):'')+(nt?'':btn('foc',FOC,'Жазып отырған абзацқа көңіл бөлу',pref('foc')!=='0'));
   }
-  const can=br?br.r?.length:H.r?.length; h+=btn('undo',ic(P.u),'Артқа қайтару')+btn('redo',ic(P.re),'Алға қайтару').replace('class="','class="'+(can?'':'dim '))+btn('ok',ic(P.ok),'Болды'); if(h!==barKey){barKey=h;fillBar(h)}
+  const can=br?.r?.length; h+=(br?btn('undo',ic(P.u),'Артқа қайтару')+btn('redo',ic(P.re),'Алға қайтару').replace('class="','class="'+(can?'':'dim ')):'')+btn('ok',ic(P.ok),'Болды'); if(h!==barKey){barKey=h;fillBar(h)}
 }
 function see(){
   const ed=focusEd(),s=getSelection();if(!ed||!s.rangeCount||car||turn)return;const g=s.getRangeAt(0),n=s.focusNode,x=n?.nodeType===1?n.childNodes[Math.min(s.focusOffset,n.childNodes.length-1)]||n:null;
@@ -456,9 +456,9 @@ function tool(a){
   const ed=focusEd(); if(a==='brush')return brush(true); if(!ed)return; endComp();
   if(a==='chord'){barMode='text';const g=getSelection().getRangeAt(0);let L=lineOf(g.startContainer);if(!L||L.nodeType!==1||L.nodeName!=='DIV'){fmt('formatBlock','div');L=lineOf(getSelection().anchorNode)}if(L?.nodeName!=='DIV'){L=LN();ed.append(L);caretIn(L)}
     let al=isAl(L)?L:L.previousElementSibling;if(!isAl(al)){al=AL();L.before(al)}const c=g.getClientRects()[0],x=c?c.left:alX(L);return openCh(al,(isAl(L)||!c?x:sylX(x+1,c.top+c.height/2,L))-alX(al))}
-  if(a==='undo'){undoEd();return drawBar()} if(a==='redo'){redoEd();return drawBar()}
+  if(a==='foc'){pref('foc',pref('foc')==='0'?'1':'0');band();return drawBar()} if(a==='sel'){pick(ed);return drawBar()} if(a==='mic')return recNow();
   const w=seen(); jot(true);
-  if(a==='b')styl(ed,{b:!w.b}); else if(a==='m')styl(ed,{m:w.m>=2?-1:w.m+1});
+  if(a==='clr')styl(ed,{clr:1}); else if(a==='b')styl(ed,{b:!w.b}); else if(a==='m')styl(ed,{m:w.m>=2?-1:w.m+1});
   else if(a==='ins')barMode='ins'; else if(a==='back')barMode='text';
   else if(a==='font')styl(ed,{f:(w.f+1)%3}); else if(a==='color')styl(ed,{c:(w.c+1)%3});
   else if(a==='fold')makeHd(ed); else if(a==='ind')push(ed); else if(a==='cen')centre(ed);
@@ -484,15 +484,24 @@ function styl(ed,ch){
   const s=getSelection(); if(!s.rangeCount)return; let word=-1;
   if(s.isCollapsed){
     const n=s.anchorNode,o=s.anchorOffset; if(n.nodeType===3&&WORD.test(n.data[o-1]||'')&&WORD.test(n.data[o]||'')){let a=o,z=o;while(a>0&&WORD.test(n.data[a-1]))a--;while(z<n.length&&WORD.test(n.data[z]))z++;word=o-a;s.setBaseAndExtent(n,a,n,z)}
-    else return stylNext(ed,ch);
+    else return stylNext(ed,ch.clr?{b:false,m:-1,f:0,c:0}:ch);
   }
-  if('b'in ch){if(!!seen().b!==ch.b)fmt('bold')} if('m'in ch){fmt('hiliteColor',ch.m<0?'rgb(1, 2, 3)':MARKS[ch.m]);if(ch.m<0)ed.querySelectorAll('[style*="rgb(1, 2, 3)"]').forEach(e=>{e.style.backgroundColor=''})} if('c'in ch)fmt('foreColor',INKS[ch.c]);
+  if(ch.clr){document.execCommand('styleWithCSS',false,true);document.execCommand('removeFormat')} if('b'in ch){if(!!seen().b!==ch.b)fmt('bold')} if('m'in ch){fmt('hiliteColor',ch.m<0?'rgb(1, 2, 3)':MARKS[ch.m]);if(ch.m<0)ed.querySelectorAll('[style*="rgb(1, 2, 3)"]').forEach(e=>{e.style.backgroundColor=''})} if('c'in ch)fmt('foreColor',INKS[ch.c]);
   if('f'in ch){fmt('fontName',ch.f===1?'Caveat':'Onest');const it=(()=>{try{return document.queryCommandState('italic')}catch{return false}})();if(it!==(ch.f===2))fmt('italic')}
   if(word>=0){const g=getSelection().getRangeAt(0),t=document.createTreeWalker(ed,4);let n=g.startContainer,o=g.startOffset;if(n.nodeType!==3){t.currentNode=n.childNodes[o]||n;n=t.currentNode.nodeType===3?t.currentNode:t.nextNode();o=0}else t.currentNode=n;while(n&&o+word>n.length){word-=n.length-o;o=0;n=t.nextNode()}if(n)getSelection().collapse(n,o+word)}
 }
 /* терілу үстіндегі сөзді бекітеді, әйтпесе келесі әріптер соның орнына жазылып кетеді */
 let composing=false; document.addEventListener('compositionstart',()=>composing=true); document.addEventListener('compositionend',()=>composing=false);
 function endComp(){if(!composing)return;composing=false;const s=getSelection(),n=s.anchorNode,o=s.anchorOffset;if(n?.nodeType!==3)return;const c=n.cloneNode();n.replaceWith(c);s.collapse(c,Math.min(o,c.length))}
+/* таңдау: басқан сайын сөз, жол, бүкіл бет, сосын қайта бос */
+let picked=null;
+function pick(ed){
+  const s=getSelection(); if(!s.rangeCount)return; const at=()=>[s.anchorNode,s.anchorOffset,s.focusNode,s.focusOffset], was=s.toString(), old=picked&&at().every((x,i)=>x===picked.r[i]); let k=s.isCollapsed?1:old?picked.k+1:2;
+  if(k===1){const n=s.anchorNode,d=n.data||'';let a=s.anchorOffset,z=a;if(n.nodeType===3){while(a>0&&WORD.test(d[a-1]))a--;while(z<d.length&&WORD.test(d[z]))z++}a<z?s.setBaseAndExtent(n,a,n,z):k=2}
+  if(k===2){const e=s.anchorNode.nodeType===1?s.anchorNode:s.anchorNode.parentNode;let L=e.closest('td[contenteditable=false]')?null:e.closest('td');if(!L){blocks(ed);L=lineOf(s.anchorNode)}if(L?.nodeType===1&&!emptyLn(L)){const c=getSelection().toString();s.selectAllChildren(L);if(s.toString().trim()===c.trim()&&c)k=3}else k=3}
+  if(k===3){if(ed.textContent.replace(/\u200b/g,'').trim())s.selectAllChildren(ed);if(s.toString().trim()===was.trim()&&was)k=4}
+  if(k>3){s.collapseToEnd();picked=null}else picked={k,r:at()}; buzz(6);
+}
 function stylNext(ed,ch){
   const s=getSelection(),w={...seen(),...ch}; let n=s.anchorNode,o=s.anchorOffset; const inl=x=>x&&x.nodeType===1&&/^(SPAN|B|I|EM|STRONG|FONT)$/.test(x.nodeName);
   const own=n.nodeType===3?n.parentNode:n; if(inl(own)&&!own.textContent.replace(/\u200b/g,'')){dressUp(own,w);if(!own.firstChild)own.textContent='\u200b';s.collapse(own.firstChild,own.firstChild.length);return}
@@ -609,7 +618,7 @@ function pairUp(ed){
   if(!ed.dataset.song)return; const s=getSelection(),an=s.anchorNode,ao=s.anchorOffset,mine=ed.contains(an); let ch=false,run=null;
   for(const n of[...ed.childNodes]){const blk=n.nodeType===1&&/^(DIV|TABLE)$/.test(n.nodeName);if(blk){run=null;continue}ch=true;if(n.nodeName==='BR'){if(run)run=null;else n.replaceWith(LN());n.isConnected&&n.remove();continue}if(!run){run=mk('div');n.before(run)}run.append(n)}
   if(!ed.firstChild){ch=true;ed.append(AL(),LN())}
-  for(const n of[...ed.children]){if(n.nodeName!=='DIV'||n.classList.contains('vs'))continue;const p=n.previousElementSibling,x=n.nextElementSibling;if(isAl(n)){if(!x||isAl(x)||x.nodeName!=='DIV'||x.classList.contains('vs')){n.after(LN());ch=true}}else if(!isAl(p)){n.before(AL());ch=true}}
+  for(const n of[...ed.children]){if(n.nodeName!=='DIV'||n.classList.contains('vs')||isHd(n))continue;const p=n.previousElementSibling,x=n.nextElementSibling;if(isAl(n)){if(!x||isAl(x)||x.nodeName!=='DIV'||isHd(x)||x.classList.contains('vs')){n.after(LN());ch=true}}else if(!isAl(p)){n.before(AL());ch=true}}
   if(ch&&mine&&an!==ed&&ed.contains(an)&&s.anchorNode!==an)s.collapse(an,Math.min(ao,an.nodeType===3?an.length:an.childNodes.length));
 }
 /* бұрынғы жазба: буынға ілінген аккордтар (.ch) бөлек жолға шығады */
@@ -618,12 +627,14 @@ function songify(h,all){
   const put=n=>{(L||=[]).push(n)}, end=force=>{if(!L&&!force)return;const b=mk('div'),K=[];let w=0;for(const n of L||[])b.append(n);
       for(const c of b.querySelectorAll('.ch')){const r=document.createRange();r.setStart(b,0);r.setEndBefore(c);K.push({s:c.dataset.c,x:wd(r.toString(),'400 15px Onest')})}
       b.querySelectorAll('.ch').forEach(c=>c.remove());b.normalize();if(!b.textContent&&!b.querySelector('br'))b.innerHTML='<br>';if(all||K.length){const a=AL();setAl(a,K);out.append(a)}out.append(b);L=null};
-  const walk=(p,st)=>{for(const n of[...p.childNodes]){if(n.nodeName==='BR'){end(true);continue}if(n.nodeName==='TABLE'){end();out.append(n);continue}if(n.classList?.contains('vs')){end();out.append(n);continue}if(isAl(n)){end();const next=n.nextElementSibling;out.append(n);if(next&&next.nodeName==='DIV'&&!isAl(next)){out.append(next);next.dataset.ok=1}continue}if(n.dataset?.ok){n.removeAttribute('data-ok');continue}if(n.nodeName==='DIV'){end();const k=out.childNodes.length;walk(n);end(out.childNodes.length===k);for(let i=k;i<out.childNodes.length;i++)if(!isAl(out.childNodes[i])&&n.getAttribute('style'))out.childNodes[i].setAttribute('style',n.getAttribute('style'));continue}put(n)}};
+  const walk=(p,st)=>{for(const n of[...p.childNodes]){if(n.nodeName==='BR'){end(true);continue}if(n.nodeName==='TABLE'){end();out.append(n);continue}if(n.classList?.contains('vs')||isHd(n)){end();out.append(n);continue}if(isAl(n)){end();const next=n.nextElementSibling;out.append(n);if(next&&next.nodeName==='DIV'&&!isAl(next)&&!isHd(next)){out.append(next);next.dataset.ok=1}continue}if(n.dataset?.ok){n.removeAttribute('data-ok');continue}if(n.nodeName==='DIV'){end();const k=out.childNodes.length;walk(n);end(out.childNodes.length===k);for(let i=k;i<out.childNodes.length;i++)if(!isAl(out.childNodes[i])&&n.getAttribute('style'))out.childNodes[i].setAttribute('style',n.getAttribute('style'));continue}put(n)}};
   walk(src); end(); return out.innerHTML;
 }
 /* Enter келесі сол тектес жолға түседі, Backspace жолдарды дұрыс қосады */
 document.addEventListener('beforeinput',e=>{
-  const ed=e.target.closest?.('.ed'); if(!ed||nt)return; const s=getSelection(),L=lineOf(s.anchorNode); if(L?.nodeName!=='DIV')return; const nx=n=>{n=n?.nextElementSibling;while(n?.classList.contains('vs'))n=n.nextElementSibling;return n}; const al=isAl(L),top=al?L:L.previousElementSibling; if(!isAl(top))return;
+  const ed=e.target.closest?.('.ed'); if(!ed||nt)return; const s=getSelection(),L=lineOf(s.anchorNode); if(L?.nodeName!=='DIV')return; const nx=n=>{n=n?.nextElementSibling;while(n?.classList.contains('vs'))n=n.nextElementSibling;return n}; const al=isAl(L),top=al?L:L.previousElementSibling;
+  if(isHd(L)&&ed.dataset.song&&/^insert(Paragraph|LineBreak)$/.test(e.inputType)){e.preventDefault();let n=nx(L);if(!isAl(n)){n=AL();L.after(n,LN());refold(ed)}caretIn(n.nextElementSibling,true);bare(ed);soak(ed);requestAnimationFrame(see);return}
+  if(!isAl(top))return;
   const ly=al?L.nextElementSibling:L, next=nx(ly||top), after=()=>{jot(true);bare(ed);soak(ed);requestAnimationFrame(see)};
   if(/^insert(Paragraph|LineBreak)$/.test(e.inputType)){
     e.preventDefault(); jot(true); if(!s.isCollapsed)s.deleteFromDocument();
@@ -633,7 +644,7 @@ document.addEventListener('beforeinput',e=>{
     const f=r.extractContents(),d=mk('div');d.append(f);if(L.getAttribute('style'))d.setAttribute('style',L.getAttribute('style'));for(const x of[d,L])if(emptyLn(x))x.innerHTML='<br>';L.after(AL(),d);caretIn(d);after();
   }else if(e.inputType==='deleteContentBackward'&&s.isCollapsed){
     const r=document.createRange();r.selectNodeContents(L);r.setEnd(s.anchorNode,s.anchorOffset);if(r.toString().replace(/\u200b/g,''))return; e.preventDefault(); jot(true);
-    const pl=top.previousElementSibling,pa=pl?.previousElementSibling; if(!pl||isAl(pl)||!isAl(pa))return; if(al&&!(emptyLn(top)&&(!ly||emptyLn(ly))))return;
+    const pl=top.previousElementSibling,pa=pl?.previousElementSibling; if(isHd(pl)&&emptyLn(top)&&(!ly||emptyLn(ly))){ly?.remove();top.remove();caretIn(pl,true);return after()} if(!pl||isAl(pl)||!isAl(pa))return; if(al&&!(emptyLn(top)&&(!ly||emptyLn(ly))))return;
     if(al){ly?.remove();top.remove();caretIn(pa,true);return after()}
     if(!emptyLn(top))setAl(pa,[...toks(pa),...toks(top).map(k=>({...k,x:k.x+(emptyLn(pl)?0:wd(pl.textContent,'400 15px Onest'))}))]);
     if(emptyLn(pl)){pl.innerHTML='';pl.append(...L.childNodes);caretIn(pl)}else{caretIn(pl,true);const q=getSelection(),n=q.anchorNode,o=q.anchorOffset;if(!emptyLn(L)){pl.append(...L.childNodes);q.collapse(n,o)}}
@@ -744,16 +755,14 @@ chp.addEventListener('click',e=>{
 
 /* қайтару */
 let H={}, jotT;
-/* әр беттің тоқтаған жері: курсор, сырғыған орны, қайтару тарихы. Қосымша жабылса да сақталады */
-const HM=new Map(), noZ=h=>scrubText(h).replace(/ data-z="\w+"/g,''), same=(a,b)=>noZ(a)===noZ(b);
+/* әр беттің тоқтаған жері: жазып тоқтаған орны, сырғыған орны. Қосымша жабылса да сақталады */
+const HM=new Map();
 function stash(l){
   const id=l?.dataset.id; if(!id||!D.has(id))return; const was=HM.get(id)||{},ed=l.querySelector('.ed'),o={...was,y:Math.round(l.querySelector('.scr').scrollTop),n:Date.now()};
-  if(H.ed===ed){jotNow();let z=0,S=[];for(const x of[...H.s].reverse()){z+=x.h.length;if(S.length&&(z>3e5||S.length>59))break;S.unshift(x)}o.s=S;o.r=(H.r||[]).slice(-40);const c=spotOf(ed);if(c!==null)o.c=c}
+  if(H.ed===ed){const c=spotOf(ed);if(c!==null)o.c=c} delete o.s; delete o.r;
   HM.set(id,o); if(db)tx('h','readwrite',s=>{s.put(o,id);if(HM.size>150){const k=[...HM].sort((a,b)=>a[1].n-b[1].n)[0][0];HM.delete(k);s.delete(k)}}).catch(()=>{});
 }
-function jotNow(){const ed=H.ed;if(!ed?.isConnected||!H.s)return;clearTimeout(jotT);const h=ed.innerHTML;if(h!==H.s.at(-1).h){H.r=[];H.s.push({h,c:spotOf(ed)})}}
-/* бетке қайта кіргенде тарихы жалғасады */
-function begins(ed){const id=own(ed),m=!nt&&HM.get(id),h=ed.innerHTML;H={ed,s:[{h,c:null}]};if(m?.s?.length&&same(m.s.at(-1).h,h)){H.s=[...m.s.slice(0,-1),{h,c:m.c??null}];H.r=[...(m.r||[])]}}
+function begins(ed){H={ed,s:[{h:ed.innerHTML,c:null}]}}
 const spotSet=(ed,n)=>{let w=document.createTreeWalker(ed,4),t,last=null;while(t=w.nextNode()){last=t;if(n<=t.length)break;n-=t.length}if(!last)return false;getSelection().collapse(last,Math.min(n,last.length));return true};
 const spotOf=ed=>{const s=getSelection();if(!s.rangeCount||!ed.contains(s.anchorNode))return null;const r=s.getRangeAt(0).cloneRange();r.selectNodeContents(ed);r.setEnd(s.anchorNode,s.anchorOffset);return r.toString().length};
 function jot(now){const ed=focusEd();if(!ed)return;if(H.ed!==ed)begins(ed);clearTimeout(jotT);const go=()=>{if(H.ed!==ed)return;const h=ed.innerHTML;if(h!==H.s.at(-1).h){if(H.r?.length){H.r=[];setTimeout(()=>focusEd()&&drawBar())}H.s.push({h,c:spotOf(ed)});if(H.s.length>120)H.s.shift()}};now?go():jotT=setTimeout(go,450)}
@@ -787,8 +796,14 @@ document.fonts?.ready.then(()=>{if(leaf)base(leaf)}); addEventListener('resize',
 const isHd=n=>!!n?.classList?.contains('hd'), part=h=>{const o=[];for(let n=h.nextElementSibling;n&&!isHd(n);n=n.nextElementSibling)o.push(n);return o};
 function refold(ed){let z=false;for(const n of ed.children){if(isHd(n))z=!!n.dataset.z;n.classList.toggle('fz',z&&!isHd(n));if(!n.className)n.removeAttribute('class')}}
 function makeHd(ed){
-  blocks(ed); let L=lineOf(getSelection().anchorNode); if(!L||L.nodeType!==1){L=LN();ed.append(L);caretIn(L)} if(L.nodeName!=='DIV'||L.matches('.vs,.al'))return say('Алдымен тақырыпша болатын жолды түрт');
-  if(isHd(L)){if(L.dataset.z)foldPart(L,false);L.classList.remove('hd');if(!L.className)L.removeAttribute('class')}else L.classList.add('hd'); refold(ed);
+  blocks(ed); let L=lineOf(getSelection().anchorNode);
+  if(ed.dataset.song&&L?.nodeName==='DIV'&&!isHd(L)&&!L.classList.contains('vs')){
+    /* аккорды бар жолдың үстіне жаңа тақырыпша ашылады, аккорды жоғының өзі тақырыпша болады */
+    const t=isAl(L)?L:L.previousElementSibling,y=isAl(L)?L.nextElementSibling:L;let h;if(isAl(t)&&!emptyLn(t)||!y){h=LN();t.before(h)}else{h=y;if(isAl(t))t.remove()}
+    h.classList.add('hd');let n=h.nextElementSibling;if(!isAl(n))h.after(AL(),LN());caretIn(h,true);refold(ed);return;
+  }
+  if(!L||L.nodeType!==1){L=LN();ed.append(L);caretIn(L)} if(L.nodeName!=='DIV'||L.matches('.vs,.al'))return say('Алдымен тақырыпша болатын жолды түрт');
+  if(isHd(L)){if(L.dataset.z)foldPart(L,false);L.classList.remove('hd');if(!L.className)L.removeAttribute('class');pairUp(ed)}else L.classList.add('hd'); refold(ed);
 }
 async function foldPart(h,on,quiet){
   const ed=h.closest('.ed'),l=ed.closest('.leaf'); if(!l||!!h.dataset.z===on||h._m)return; const id=make(ed),W=PW(),P=part(h),live=focusEd()===ed; commit(); if(!P.length&&on)return; const top=()=>l.querySelector('.body').getBoundingClientRect().top, hb=()=>h.getBoundingClientRect().bottom-top(), end=()=>{const n=P.at(-1)?.nextElementSibling;return n?n.getBoundingClientRect().top-top():Infinity};
@@ -819,6 +834,7 @@ document.addEventListener('beforeinput',e=>{
   const ed=e.target; if(!ed.classList?.contains('ed'))return; const s=getSelection(),L=lineOf(s.anchorNode);
   if(/^insert(Paragraph|LineBreak)$/.test(e.inputType)&&isHd(L)&&L.dataset.z)foldPart(L,false,true);
   if(/^deleteContentBackward$/.test(e.inputType)&&s.isCollapsed&&L?.previousElementSibling?.classList.contains('fz')&&!lineHead()){e.preventDefault();reveal(L.previousElementSibling)}
+  if(/^deleteContentBackward$/.test(e.inputType)&&s.isCollapsed&&isHd(L)&&emptyLn(L)&&!L.previousElementSibling){e.preventDefault();makeHd(ed);soak(ed);return}
   if(/^deleteContentForward$/.test(e.inputType)&&s.isCollapsed&&isHd(L)&&L.dataset.z){const g=s.getRangeAt(0).cloneRange();g.setEnd(L,L.childNodes.length);if(!g.toString()){e.preventDefault();foldPart(L,false,true)}}
 },true);
 pages.addEventListener('input',e=>{
@@ -844,8 +860,8 @@ function band(){
 }
 document.addEventListener('selectionchange',()=>requestAnimationFrame(band)); document.addEventListener('input',()=>requestAnimationFrame(band));
 pages.addEventListener('focusout',e=>{if(e.target.classList?.contains('ed'))e.target.style.mask=''},true);
-for(const n of['mousedown','pointerdown'])$('fc').addEventListener(n,e=>e.preventDefault());
-$('fc').onclick=()=>{pref('foc',pref('foc')==='0'?'1':'0');look();band()};
+
+
 
 /* ---- Кисть: саусақпен сызу. Екі саусақ бетті жылжытады ---- */
 let pts=new Map(), str=null;
@@ -925,7 +941,7 @@ gridEl.addEventListener('pointermove',e=>{if(gc&&!car&&Math.hypot(e.clientX-gc.x
 $('copy').onclick=()=>{$('cp').hidden=false;look()};
 $('cpOut').onclick=async()=>{
   const b=$('cpOut').lastElementChild,was=b.textContent; b.textContent='Дайындалып жатыр…'; flush(); const url64=x=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(x)});
-  try{const parts=['{"dapter":26,"k":',JSON.stringify([...D]),',"a":{'];let f=true;for(const[,p]of D)for(const v of p.v||[]){const x=await tx('a','readonly',s=>s.get(v.id));if(x){parts.push((f?'':',')+JSON.stringify(v.id)+':'+JSON.stringify(await url64(x)));f=false}}parts.push('}}');
+  try{const parts=['{"dapter":27,"k":',JSON.stringify([...D]),',"a":{'];let f=true;for(const[,p]of D)for(const v of p.v||[]){const x=await tx('a','readonly',s=>s.get(v.id));if(x){parts.push((f?'':',')+JSON.stringify(v.id)+':'+JSON.stringify(await url64(x)));f=false}}parts.push('}}');
     const a=mk('a');a.href=URL.createObjectURL(new Blob(parts,{type:'application/json'}));a.download='note '+dayKey(Date.now())+'.json';B.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);say('Сақталды')}
   catch{say('Көшірме шықпады')} b.textContent=was;
 };
@@ -1045,6 +1061,8 @@ async function startRec(){
   r.tick=setInterval(()=>{if(r.pz)return;an.getFloatTimeDomainData(buf);let s=0;for(const x of buf)s+=x*x;r.lv.push(Math.min(1,Math.sqrt(s/1024)*4));r.sec=(performance.now()-r.t)/1000;
     $('clock').textContent=mmss(r.sec);const L=r.lv.slice(-28);bs.forEach((b,i)=>b.style.transform=`scaleY(${Math.max(.07,L[L.length-28+i]||0)})`)},100);
 }
+/* құралдардағы микрофон: бірден құлыпталған күйде жазады, дауыс сол жолдың астына түседі */
+function recNow(){if(rec)return;lastN=getSelection().anchorNode;document.activeElement?.blur();startRec();held=false;if(rec){rec.lock=true;B.classList.add('lock');pen.style.transform=''}look()}
 function endUi(){rec=null;B.classList.remove('hold','lock','paused');$('rec').hidden=true;pen.style.transition='';pen.style.transform='';pen.classList.remove('press');for(const b of live.children)b.style.transform=''}
 $('trash').onclick=()=>stopRec(false);
 const PZ='M8.500 5.500v13M15.500 5.500v13'; $('pause').onclick=()=>{const r=rec;if(!r?.mr)return;buzz(10);if(r.pz){r.t+=performance.now()-r.pz;r.pz=0;r.mr.resume()}else{r.pz=performance.now();r.mr.pause()}B.classList.toggle('paused',!!r.pz);$('pause').setAttribute('aria-label',r.pz?'Жалғастыру':'Кідірту')};
@@ -1064,7 +1082,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(rec)sto
 addEventListener('pagehide',()=>{commit();flush()});
 
 /* ---- Жаңарту: ашқанда не қайта кіргенде жаңа нұсқа болса, өзі ауысады ---- */
-const VER='26';
+const VER='27';
 const idle=()=>!(mode||rec||nt||open('cp')||open('toc')||shelf.querySelector('.edit')||!$('find').hidden);
 /* жаңа нұсқа артта жүктеліп болған соң, басты бетте тұрғанда ауысады */
 let newer=false; const SW=navigator.serviceWorker, hadSW=!!SW?.controller; SW?.addEventListener('controllerchange',()=>{if(hadSW){newer=true;fresh()}});
