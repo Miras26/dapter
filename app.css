@@ -146,7 +146,7 @@ body:not(.inbook) #zones{justify-content:flex-end;padding-right:calc(var(--pad) 
 #bar .f1{font-family:Caveat}#bar .f2{font-style:italic}#bar [data-a=ok],#pad [data-k=ok]{color:var(--ink)}#bar [data-a=ok] svg,#pad [data-k=ok] svg{stroke-width:1.9}
 #bar svg{width:20px;height:20px;stroke-width:1.4}#bar .on{color:var(--ink)}#bar .on svg{stroke-width:2.1}
 #bar u{width:17px;height:17px;border-radius:7px;corner-shape:squircle;display:block}
-#bar.tight{padding:0 6px var(--sb)}#bar.tight button{min-width:27px}#bar.tight svg{width:18px;height:18px}
+#bar.tight{padding:0 6px var(--sb)}#bar.tight button{min-width:26px}#bar.tight svg{width:18px;height:18px}
 #bar .bin{color:var(--red)}
 #pad{position:fixed;left:0;right:0;bottom:0;background:var(--g);padding:0 max(10px,50% - 240px) calc(8px + var(--sb));z-index:11;animation:in .15s}
 #pad .top{display:grid;grid-template-columns:1fr 44px 1fr;height:44px}#pad .top span{display:flex;justify-content:flex-end;gap:6px}#pad .top span:first-child{justify-content:flex-start}#pad .top button{width:44px;height:44px;display:grid;place-items:center;color:#77767d}#pad .top .bin{color:var(--red)}#pad .top [data-k=ok],#pad .top [data-k=next]{color:var(--ink)}
@@ -221,3 +221,9 @@ body:not(.inbook) #zones{justify-content:flex-end;padding-right:calc(var(--pad) 
 .crow{display:flex;gap:2px;justify-content:safe center;overflow-x:auto;scrollbar-width:none;margin:-8px calc(var(--pad)*-1) 10px;padding:0 var(--pad)}.crow button{flex:none;height:34px;padding:0 8px;font-size:14px;font-weight:600}.crow .cp{font-weight:400;color:#a9a8b0}.crow .cp.on{color:var(--ink)}
 /* тактіні көшіру */
 .ed .tab td.pick{background-color:rgba(180,245,0,.3)}.ghost{opacity:.4}
+
+/* түсініктеме */
+.nt{text-decoration:underline dotted rgba(23,22,26,.5) 1.5px;text-underline-offset:4px;text-decoration-skip-ink:none}
+#np{position:fixed;z-index:12;width:min(260px,100vw - 28px);padding:13px 6px 13px 16px;display:flex;align-items:flex-end;background:#fff;border-radius:20px;corner-shape:squircle;box-shadow:0 8px 30px rgba(20,20,30,.18);animation:in .15s}#np[hidden]{display:none}
+#np textarea{white-space:pre-wrap;overflow-wrap:anywhere;flex:1;min-width:0;font-size:14px;line-height:21px;resize:none;overflow-y:auto}#np textarea::placeholder{color:#a9a8b0}
+#np .bin{width:34px;height:34px;margin:-7px 0;display:grid;place-items:center;color:var(--red)}#np .bin svg{width:18px;height:18px;stroke-width:1.4}
