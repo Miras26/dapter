@@ -475,26 +475,24 @@ pad.addEventListener('click',e=>{
 });
 
 /* ---- Аккордтар: дыбыстары мен суреттері ---- */
-const NT=['C','C#','D','Eb','E','F','F#','G','G#','A','Bb','B'], CT={'':[0,4,7],m:[0,3,7],'7':[0,4,7,10],m7:[0,3,7,10],maj7:[0,4,7,11],sus2:[0,2,7],sus4:[0,5,7],dim:[0,3,6]}, TY=['','m','7','m7','maj7','sus2','sus4','dim'], CRE=/^([A-G][#b]?)(maj7|m7|m|7|sus2|sus4|dim)?$/, AK=['Гитара','Пианино','Домбыра'];
+const NT=['C','C#','D','Eb','E','F','F#','G','G#','A','Bb','B'], CT={'':[0,4,7],m:[0,3,7],'7':[0,4,7,10],m7:[0,3,7,10],maj7:[0,4,7,11],sus2:[0,2,7],sus4:[0,5,7],dim:[0,3,6]}, TY=['','m','7','m7','maj7','sus2','sus4','dim'], CRE=/^([A-G][#b]?)(maj7|m7|m|7|sus2|sus4|dim)?$/, AK=['Гитара','Пианино'], ak=()=>+pref('ak')===1?1:0;
 const chord=s=>{const m=CRE.exec(s||'');if(!m)return null;const r=NT.indexOf({Db:'C#','D#':'Eb',Gb:'F#',Ab:'G#','A#':'Bb'}[m[1]]||m[1]);return r<0?null:{r,t:m[2]||''}};
 const OPEN={C:'x32010',D:'xx0232',E:'022100',G:'320003',A:'x02220',Am:'x02210',Em:'022000',Dm:'xx0231',C7:'x32310',D7:'xx0212',E7:'020100',G7:'320001',A7:'x02020',B7:'x21202',Cmaj7:'x32000',Dmaj7:'xx0222',Emaj7:'021100',Fmaj7:'xx3210',Gmaj7:'320002',Amaj7:'x02120',Am7:'x02010',Dm7:'xx0211',Em7:'020000',Dsus2:'xx0230',Dsus4:'xx0233',Asus2:'x02200',Asus4:'x02230',Esus4:'022200'};
 const SE={'':[0,2,2,1,0,0],m:[0,2,2,0,0,0],'7':[0,2,0,1,0,0],m7:[0,2,0,0,0,0],maj7:[0,2,1,1,0,null],sus4:[0,2,2,2,0,0]}, SA={'':[null,0,2,2,2,0],m:[null,0,2,2,1,0],'7':[null,0,2,0,2,0],m7:[null,0,2,0,1,0],maj7:[null,0,2,1,2,0],sus2:[null,0,2,2,0,0],sus4:[null,0,2,2,3,0],dim:[null,0,1,2,1,null]};
 function guitar({r,t}){const o=OPEN[NT[r]+t];if(o)return[...o].map(x=>x==='x'?null:+x);const e=(r+8)%12,a=(r+3)%12,E=SE[t],A=SA[t];return E&&(e<=a||!A)?E.map(x=>x===null?x:x+e):A.map(x=>x===null?x:x+a)}
-/* домбыра: ре-соль бұрауы. Екі ішекке аккордтың негізгі үні мен терциясы (sus-та сол дыбысы, dim, 7 де солай) түседі */
-function dombra({r,t}){const c=CT[t],key=(r+c[1])%12;let best=null;for(let a=0;a<=14;a++)for(let b=0;b<=14;b++){const x=(2+a)%12,y=(7+b)%12;if(!((x===r&&y===key)||(y===r&&x===key))||Math.abs(a-b)>4)continue;const s=Math.max(a,b)+Math.abs(a-b)*.6+(x===r?0:.5);if(!best||s<best.s)best={s,f:[a,b]}}return best.f}
-function frets(f,names){
-  const n=f.length,on=f.filter(x=>x>0),lo=Math.min(...on,99),hi=Math.max(0,...on),b=hi<=5?1:lo,gw=n>2?17:34,w=gw*(n-1),x0=n>2?30:56,y0=20,gh=19; let s='';
+function frets(f){
+  const n=f.length,on=f.filter(x=>x>0),lo=Math.min(...on,99),hi=Math.max(0,...on),b=hi<=5?1:lo,gw=17,w=gw*(n-1),x0=30,y0=20,gh=19; let s='';
   for(let i=0;i<n;i++)s+=`<path d="M${x0+i*gw} ${y0}v${gh*5}"/>`; for(let i=0;i<=5;i++)s+=`<path d="M${x0} ${y0+i*gh}h${w}" ${i===0&&b===1?'stroke-width="3"':''}/>`;
-  const bar=b>1&&n>2&&f.filter(x=>x===lo).length>1; if(bar){const k=f.map((x,i)=>x===lo?i:-1).filter(i=>i>=0);s+=`<rect class="d" x="${x0+k[0]*gw-6}" y="${y0+(lo-b+.5)*gh-6}" width="${(k.at(-1)-k[0])*gw+12}" height="12" rx="6"/>`}
+  const bar=b>1&&f.filter(x=>x===lo).length>1; if(bar){const k=f.map((x,i)=>x===lo?i:-1).filter(i=>i>=0);s+=`<rect class="d" x="${x0+k[0]*gw-6}" y="${y0+(lo-b+.5)*gh-6}" width="${(k.at(-1)-k[0])*gw+12}" height="12" rx="6"/>`}
   f.forEach((x,i)=>{const X=x0+i*gw;s+=x===null?`<path d="M${X-3.500} 7l7 7m0-7l-7 7"/>`:x===0?`<circle cx="${X}" cy="10.500" r="3.800"/>`:`<circle class="d" cx="${X}" cy="${y0+(x-b+.5)*gh}" r="6.500"/>`}); if(b>1)s+=`<text x="${x0-11}" y="${y0+gh*.5+4}" text-anchor="end">${b}</text>`;
-  if(names)names.forEach((t,i)=>s+=`<text x="${x0+i*gw}" y="${y0+gh*5+15}" text-anchor="middle">${t}</text>`); return`<svg viewBox="0 0 145 ${names?134:122}">${s}</svg>`;
+  return`<svg viewBox="0 0 145 122">${s}</svg>`;
 }
 function piano({r,t}){
   const on=new Set(CT[t].map(x=>x+r)),W=[0,2,4,5,7,9,11],w=10.300,wh=[],bl=[];let s='';for(let o=0;o<2;o++)W.forEach((k,i)=>{wh.push([k+o*12,(o*7+i)*w]);if([0,2,5,7,9].includes(k))bl.push([k+1+o*12,(o*7+i+1)*w-3.200])});
   for(const[k,x]of wh)s+=`<rect class="wk" x="${x.toFixed(1)}" y="26" width="${w}" height="66" rx="2"/>${on.has(k)?`<circle class="d" cx="${(x+w/2).toFixed(1)}" cy="83" r="4"/>`:''}`; for(const[k,x]of bl)s+=`<rect class="bk" x="${x.toFixed(1)}" y="26" width="6.400" height="40" rx="1.500"/>${on.has(k)?`<circle class="o" cx="${(x+3.200).toFixed(1)}" cy="58" r="3"/>`:''}`;
   return`<svg viewBox="0 0 145 122">${s}</svg>`;
 }
-const draw=c=>{const k=+pref('ak')||0;return k===1?piano(c):k===2?frets(dombra(c),['ре','соль']):frets(guitar(c))};
+const draw=c=>ak()?piano(c):frets(guitar(c));
 /* ---- Ән: аккорд жолы, мәтін жолы, қайтадан аккорд жолы … Аккорд жолы <div class="al">, орны бос орынмен (пробелмен) беріледі ---- */
 const isAl=n=>!!n?.classList?.contains('al'), emptyLn=n=>!n.textContent.replace(/\u200b/g,'').trim(), LN=()=>{const d=mk('div');d.innerHTML='<br>';return d}, AL=()=>{const d=LN();d.className='al';return d};
 const pen2=mk('canvas').getContext('2d'), wd=(s,f='600 13px Onest')=>{pen2.font=f;return pen2.measureText(s).width};
@@ -548,10 +546,10 @@ pages.addEventListener('focusout',e=>{const ed=e.target;if(!ed.classList?.contai
 
 /* аккордты түртсе, қалай басылатыны шағын терезеде */
 const cw=$('cw'); let cwS='';
-function showCw(s,r){cwS=s;const c=read(s),k=+pref('ak')||0;cw.innerHTML=`<b>${esc(s)}</b><button aria-label="Аспап: ${AK[k]}">${AK[k]}</button><div class="dg">${c?draw(c):'<p>Бұл аккордтың суреті жоқ</p>'}</div>`;cw.hidden=false;const w=cw.offsetWidth,h=cw.offsetHeight;cw.style.left=Math.max(10,Math.min(innerWidth-w-10,r.left+r.width/2-w/2))+'px';cw.style.top=(r.bottom+h+12<innerHeight-(open('bar')?50:0)?r.bottom+8:Math.max(8,r.top-h-8))+'px';cw._r=r}
+function showCw(s,r){cwS=s;const c=read(s),k=ak();cw.innerHTML=`<b>${esc(s)}</b><button aria-label="Аспап: ${AK[k]}">${AK[k]}</button><div class="dg">${c?draw(c):'<p>Бұл аккордтың суреті жоқ</p>'}</div>`;cw.hidden=false;const w=cw.offsetWidth,h=cw.offsetHeight;cw.style.left=Math.max(10,Math.min(innerWidth-w-10,r.left+r.width/2-w/2))+'px';cw.style.top=(r.bottom+h+12<innerHeight-(open('bar')?50:0)?r.bottom+8:Math.max(8,r.top-h-8))+'px';cw._r=r}
 const hideCw=()=>{cw.hidden=true};
 for(const n of['mousedown','pointerdown'])cw.addEventListener(n,e=>{e.preventDefault();e.stopPropagation()});
-cw.addEventListener('click',e=>{if(e.target.closest('button')){pref('ak',((+pref('ak')||0)+1)%3);showCw(cwS,cw._r)}});
+cw.addEventListener('click',e=>{if(e.target.closest('button')){pref('ak',1-ak());showCw(cwS,cw._r)}});
 document.addEventListener('pointerdown',e=>{if(!cw.hidden&&!cw.contains(e.target))hideCw()},true); document.addEventListener('input',hideCw); pages.addEventListener('scroll',hideCw,true);
 
 /* аккорд пернесі: аккорд мәтіннің түрткен буынының тұсына түседі */
@@ -583,7 +581,7 @@ pages.addEventListener('click',e=>{
   if(focusEd()&&x>(z?z.x+wd(z.s):0)+8){let s=al.textContent.replace(/\u200b/g,'').trimEnd();if(s)s+=' ';while(wd(s)<x-6)s+=' ';al.textContent=s||'\u200b';getSelection().collapse(al.firstChild,al.firstChild.length)}
 });
 function drawCh(){
-  const c=read(cd?.s),k=+pref('ak')||0,r=c?NT[c.r]:'';
+  const c=read(cd?.s),k=ak(),r=c?NT[c.r]:'';
   if(cd?.al?.isConnected){const b=leaf.querySelector('.body'),q=b.getBoundingClientRect(),a=cd.al.getBoundingClientRect();cmk.style.cssText=`left:${alX(cd.al)+cd.x-q.left-4}px;top:${a.top-q.top}px;width:${cd.s?wd(cd.s)+8:18}px`;b.append(cmk)}else cmk.remove();
   chp.innerHTML='<div class="top">'+key('cdel','Аккордты өшіру',BIN,'bin')+'<span class="tr">'+key('t-','Тонды түсіру',ic('M6 12h12'))+'<em>Тон</em>'+key('t+','Тонды көтеру',ic('M12 6v12M6 12h12'))+'</span>'+key('ak','Аспап: '+AK[k],AK[k],'ak')+key('undo','Қайтару',ic(P.u))+key('ok','Болды',ic(P.ok))+'</div><div class="rt">'+NT.map(n=>key('r'+n,n,n,n===r?'on':'')).join('')+'</div><div class="bt"><div class="dg">'+(c?draw(c):`<p>${cd?.al?'Аккордты таңда':'Сөзді түрт'}</p>`)+'</div><div class="ty">'+(c?TY.map(t=>key('y'+t,r+t,r+t,t===c.t?'on':'')).join(''):'')+'</div></div>';
 }
@@ -592,7 +590,7 @@ const snap=()=>{const h=edNow().innerHTML;if(h!==cd.h.at(-1))cd.h.push(h)};
 function setCh(s){snap();const L=toks(cd.al).filter(k=>!(cd.s&&Math.abs(k.x-cd.x)<1));if(s)L.push({s,x:cd.x});setAl(cd.al,L);const k=s&&toks(cd.al).filter(k=>k.s===s).sort((a,b)=>Math.abs(a.x-cd.x)-Math.abs(b.x-cd.x))[0];cd.s=s;if(k)cd.x=k.x;soak(edNow());drawCh()}
 chp.addEventListener('click',e=>{
   const k=e.target.closest('[data-k]')?.dataset.k; if(!k||!cd)return; if(k==='ok')return closeCh(); buzz(6); const ed=edNow(), c=read(cd.s);
-  if(k==='ak'){pref('ak',((+pref('ak')||0)+1)%3);drawCh()}
+  if(k==='ak'){pref('ak',1-ak());drawCh()}
   else if(k==='undo'){const now=ed.innerHTML;let h=cd.h.pop();while(h===now&&cd.h.length)h=cd.h.pop();if(h===undefined)h=now;ed.innerHTML=h;dress(ed);if(!cd.h.length)cd.h=[ed.innerHTML];cd.al=null;cd.s='';soak(ed);drawCh()}
   else if(k==='t+'||k==='t-'){snap();ed.querySelectorAll('.al').forEach(a=>{const L=toks(a);if(L.length)setAl(a,L.map(x=>({...x,s:shift(x.s,k==='t+'?1:-1)})))});if(cd.s)cd.s=shift(cd.s,k==='t+'?1:-1);soak(ed);drawCh()}
   else if(!cd.al)return;
@@ -796,7 +794,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(rec)sto
 addEventListener('pagehide',()=>{commit();flush()});
 
 /* ---- Жаңарту: ашқанда не қайта кіргенде жаңа нұсқа болса, өзі ауысады ---- */
-const VER='14';
+const VER='15';
 async function fresh(){if(mode||rec||nt||open('cp')||open('toc')||shelf.querySelector('.edit')||!$('find').hidden||!navigator.onLine)return;try{const v=(await(await fetch('v.txt',{cache:'no-store'})).text()).trim();if(v&&v!==VER&&!mode&&!rec&&pref('tried')!==v){pref('tried',v);flush();await wait(400);location.reload()}}catch{}}
 
 /* ---- Іске қосу ---- */
